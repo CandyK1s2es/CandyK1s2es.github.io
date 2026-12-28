@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Java 异常处理：让用户输入不再让程序崩溃 · Candy_K1s2es Blog</title>
+  <meta name="description" content="用 try-catch 包住 Integer.parseInt：捕获 NumberFormatException，循环重试，直到读到合法输入。">
+  <meta name="author" content="Candy_K1s2es">
+  <meta name="theme-color" content="#FBF3DD">
+  <link rel="canonical" href="https://candyk1s2es.github.io/2026/09/06/java-exception-input/">
+  <link rel="alternate" type="application/atom+xml" title="Candy_K1s2es Blog" href="/atom.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Candy_K1s2es Blog">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Java 异常处理：让用户输入不再让程序崩溃 · Candy_K1s2es Blog">
+  <meta property="og:description" content="用 try-catch 包住 Integer.parseInt：捕获 NumberFormatException，循环重试，直到读到合法输入。">
+  <meta property="og:url" content="https://candyk1s2es.github.io/2026/09/06/java-exception-input/">
+  <meta property="og:image" content="https://candyk1s2es.github.io/img/bg.webp">
+  <meta property="article:published_time" content="2026-09-06T15:26:00.000Z">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Java 异常处理：让用户输入不再让程序崩溃 · Candy_K1s2es Blog">
+  <meta name="twitter:description" content="用 try-catch 包住 Integer.parseInt：捕获 NumberFormatException，循环重试，直到读到合法输入。">
+  <meta name="twitter:image" content="https://candyk1s2es.github.io/img/bg.webp">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="/favicon.ico">
+<meta name="generator" content="Hexo 8.1.2"></head>
+<body id="top" class="is-sub">
+  <div class="bg" aria-hidden="true">
+    <div class="bg__drift" id="bg-drift">
+      <picture>
+        
+        <img src="/img/bg-blur.webp" alt="" fetchpriority="high" decoding="async">
+      </picture>
+    </div>
+    <span class="bg__tint"></span>
+  </div>
+
+  <div class="cursor" id="cursor" aria-hidden="true">
+    <img class="cursor__arrow" src="/img/cursor-arrow.png" alt="">
+    <img class="cursor__sticker" src="/img/cursor-head.webp" alt="">
+  </div>
+
+  <div class="scroll-rail" id="scroll-rail" aria-hidden="true">
+    <span class="scroll-rail__bead" id="scroll-bead"></span>
+  </div>
+
+  <main class="stage">
+    
+<article class="article">
+  
+<a class="back-float back-float--article" href="/posts/" aria-label="返回上级" title="返回上级" data-back-history="true">
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M12 19l-7-7 7-7"/></svg>
+</a>
+
+  <div class="article__card">
+    
+<nav class="page-nav" aria-label="栏目导航">
+  
+    <a href="/posts/">全部文章</a>
+  
+    <a href="/archives/">归档</a>
+  
+    <a href="/categories/">分类</a>
+  
+    <a href="/about/">关于</a>
+  
+</nav>
+    <p class="eyebrow"><span class="eyebrow__dot"></span>NOTE</p>
+
+    <h1 class="article__title">Java 异常处理：让用户输入不再让程序崩溃</h1>
+
+    <div class="article__meta">
+      <img class="article__avatar" src="/img/avatar-candy.webp" width="34" height="34" decoding="async" alt="">
+      <span>Candy_K1s2es</span>
+      <i>·</i>
+      <time datetime="2026-09-06T15:26:00.000Z">2026-09-06</time>
+      <i>·</i><a href="/categories/Java-%E8%BF%9B%E9%98%B6/">Java 进阶</a>
+      <i>·</i><span>Java · 异常</span>
+      <i>·</i>
+      <span>3 分钟</span>
+    </div>
+
+    
+      <blockquote class="article__abstract">用 try-catch 包住 Integer.parseInt：捕获 NumberFormatException，循环重试，直到读到合法输入。</blockquote>
+    
+
+    <div class="article__content post__content">
+      <p>用户可能输入字母当数量、输入小数当整数。不处理的话程序直接红一片退出。这一篇用 <code>try-catch</code> 把输入兜住。</p>
+<h2 id="健壮的数字输入"><a href="#健壮的数字输入" class="headerlink" title="健壮的数字输入"></a>健壮的数字输入</h2><pre class="language-java" data-language="java"><code class="language-java"><span class="token keyword">public</span> <span class="token keyword">int</span> <span class="token function">readInt</span><span class="token punctuation">(</span><span class="token class-name">String</span> fieldName<span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+    <span class="token keyword">while</span> <span class="token punctuation">(</span><span class="token boolean">true</span><span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+        <span class="token class-name">System</span><span class="token punctuation">.</span>out<span class="token punctuation">.</span><span class="token function">print</span><span class="token punctuation">(</span><span class="token string">"请输入"</span> <span class="token operator">+</span> fieldName <span class="token operator">+</span> <span class="token string">"："</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token class-name">String</span> line <span class="token operator">=</span> sc<span class="token punctuation">.</span><span class="token function">nextLine</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">trim</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token keyword">try</span> <span class="token punctuation">&#123;</span>
+            <span class="token keyword">return</span> <span class="token class-name">Integer</span><span class="token punctuation">.</span><span class="token function">parseInt</span><span class="token punctuation">(</span>line<span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token punctuation">&#125;</span> <span class="token keyword">catch</span> <span class="token punctuation">(</span><span class="token class-name">NumberFormatException</span> e<span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+            <span class="token class-name">System</span><span class="token punctuation">.</span>out<span class="token punctuation">.</span><span class="token function">println</span><span class="token punctuation">(</span><span class="token string">"输入格式错误，请输入整数"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token punctuation">&#125;</span>
+    <span class="token punctuation">&#125;</span>
+<span class="token punctuation">&#125;</span>
+
+<span class="token keyword">public</span> <span class="token keyword">double</span> <span class="token function">readDouble</span><span class="token punctuation">(</span><span class="token class-name">String</span> fieldName<span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+    <span class="token keyword">while</span> <span class="token punctuation">(</span><span class="token boolean">true</span><span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+        <span class="token class-name">System</span><span class="token punctuation">.</span>out<span class="token punctuation">.</span><span class="token function">print</span><span class="token punctuation">(</span><span class="token string">"请输入"</span> <span class="token operator">+</span> fieldName <span class="token operator">+</span> <span class="token string">"："</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token class-name">String</span> line <span class="token operator">=</span> sc<span class="token punctuation">.</span><span class="token function">nextLine</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">trim</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token keyword">try</span> <span class="token punctuation">&#123;</span>
+            <span class="token keyword">return</span> <span class="token class-name">Double</span><span class="token punctuation">.</span><span class="token function">parseDouble</span><span class="token punctuation">(</span>line<span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token punctuation">&#125;</span> <span class="token keyword">catch</span> <span class="token punctuation">(</span><span class="token class-name">NumberFormatException</span> e<span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+            <span class="token class-name">System</span><span class="token punctuation">.</span>out<span class="token punctuation">.</span><span class="token function">println</span><span class="token punctuation">(</span><span class="token string">"输入格式错误，请输入数字"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token punctuation">&#125;</span>
+    <span class="token punctuation">&#125;</span>
+<span class="token punctuation">&#125;</span></code></pre>
+
+<p>思路：<code>while (true)</code> 不断重试，<code>try</code> 里解析成功就 <code>return</code>，失败被 <code>catch</code> 接住并提示，循环继续。</p>
+<h2 id="不写-try-catch-会怎样"><a href="#不写-try-catch-会怎样" class="headerlink" title="不写 try-catch 会怎样"></a>不写 try-catch 会怎样</h2><p><code>NumberFormatException</code> 是运行时异常，编译阶段不会提醒。一旦输错，异常会一路往上抛，抛到 <code>main</code> 就由 JVM 打印堆栈并终止程序——用户看到一大片红字，前面填的数据也白填了。</p>
+<h2 id="只打印一句就够了吗"><a href="#只打印一句就够了吗" class="headerlink" title="只打印一句就够了吗"></a>只打印一句就够了吗</h2><pre class="language-java" data-language="java"><code class="language-java"><span class="token keyword">catch</span> <span class="token punctuation">(</span><span class="token class-name">NumberFormatException</span> e<span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+    e<span class="token punctuation">.</span><span class="token function">printStackTrace</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>   <span class="token comment">// 这只是把错打出来，等于什么都没处理</span>
+<span class="token punctuation">&#125;</span></code></pre>
+
+<p>等于把错误吞掉了。该重试的就重试，该提示用户重新输入的就提示，该往上抛的还得抛。</p>
+<h2 id="Exception-与-RuntimeException"><a href="#Exception-与-RuntimeException" class="headerlink" title="Exception 与 RuntimeException"></a>Exception 与 RuntimeException</h2><ul>
+<li><strong>RuntimeException</strong>（非受检异常）：编译器不强制捕获，但不管的话会终止线程；</li>
+<li><strong>Exception</strong> 里其余的受检异常：必须捕获或者继续 <code>throws</code>，否则编译不通过。</li>
+</ul>
+<h2 id="finally"><a href="#finally" class="headerlink" title="finally"></a>finally</h2><p>不管有没有异常都会执行的块，适合放「关资源、恢复状态」的代码：</p>
+<pre class="language-java" data-language="java"><code class="language-java"><span class="token keyword">try</span> <span class="token punctuation">&#123;</span>
+    <span class="token comment">// 可能出错的代码</span>
+<span class="token punctuation">&#125;</span> <span class="token keyword">catch</span> <span class="token punctuation">(</span><span class="token class-name">Exception</span> e<span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+    <span class="token comment">// 处理</span>
+<span class="token punctuation">&#125;</span> <span class="token keyword">finally</span> <span class="token punctuation">&#123;</span>
+    <span class="token comment">// 一定执行</span>
+<span class="token punctuation">&#125;</span></code></pre>
+
+<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><ul>
+<li>所有来自用户的输入都不能信，转换处要兜住；</li>
+<li><code>try-catch</code> + <code>while</code> 重试是读取数字的标准写法；</li>
+<li><code>catch</code> 里别只 <code>printStackTrace</code>，要给出下一步动作。</li>
+</ul>
+
+    </div>
+
+    
+      <div class="article__tags">
+        <a href="/tags/Java/">Java</a><a href="/tags/%E5%BC%82%E5%B8%B8/">异常</a>
+      </div>
+    
+
+    <footer class="article__foot">
+      <a class="article__nav" href="/2026/10/13/file-upload-vuln-basics/">← 文件上传漏洞基础：原理、危害与防护</a>
+      <a class="article__nav article__nav--next" href="/2026/09/05/java-polymorphism/">Java 多态与向上转型：一行 menu.start() 打出两套菜单 →</a>
+    </footer>
+
+    
+<footer id="site-foot" class="site-foot" aria-label="页脚">
+  
+  <div class="site-foot__main">
+    <div class="site-foot__brand">
+      <p class="site-foot__name"><span class="brand__dot"></span>Candy_K1s2es Blog</p>
+      <p class="site-foot__tagline">写代码，也写点别的。</p>
+    </div>
+    <nav class="site-foot__col" aria-label="页脚导航">
+      <span class="site-foot__label">INDEX</span>
+      <div class="site-foot__links">
+        
+        <a class="site-foot__link" href="/posts/">全部文章</a>
+        
+        <a class="site-foot__link" href="/archives/">归档</a>
+        
+        <a class="site-foot__link" href="/categories/">分类</a>
+        
+        <a class="site-foot__link" href="/about/">关于</a>
+        
+      </div>
+    </nav>
+    <nav class="site-foot__col" aria-label="其他链接">
+      <span class="site-foot__label">ELSEWHERE</span>
+      <div class="site-foot__links">
+        <a class="site-foot__link" href="https://github.com/CandyK1s2es" target=&#34;_blank&#34; rel=&#34;noopener&#34;>GitHub <span class="site-foot__ext">↗</span></a>
+        <a class="site-foot__link" href="/atom.xml" type="application/atom+xml">RSS</a>
+      </div>
+    </nav>
+  </div>
+  
+  <div class="site-foot__base">
+    <span class="site-foot__copy">© 2026 Candy_K1s2es</span>
+    <span class="site-foot__made">Made with Hexo · 纸与墨</span>
+    <a class="site-foot__top" href="#top" data-top>回到顶部
+      <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+    </a>
+  </div>
+</footer>
+
+  </div>
+
+  <aside class="toc" id="toc" hidden>
+    <p class="toc__title">目录</p>
+    <ul class="toc__list" id="toc-list"></ul>
+  </aside>
+</article>
+
+  </main>
+
+  <button class="to-top" type="button" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+  </button>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>

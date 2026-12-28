@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Python 函数与作用域：def、全局变量与 global · Candy_K1s2es Blog</title>
+  <meta name="description" content="def 定义函数、全局变量与局部变量的区别、同名遮蔽，以及 global 关键字的用法。">
+  <meta name="author" content="Candy_K1s2es">
+  <meta name="theme-color" content="#FBF3DD">
+  <link rel="canonical" href="https://candyk1s2es.github.io/2026/07/14/python-functions-scope/">
+  <link rel="alternate" type="application/atom+xml" title="Candy_K1s2es Blog" href="/atom.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Candy_K1s2es Blog">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Python 函数与作用域：def、全局变量与 global · Candy_K1s2es Blog">
+  <meta property="og:description" content="def 定义函数、全局变量与局部变量的区别、同名遮蔽，以及 global 关键字的用法。">
+  <meta property="og:url" content="https://candyk1s2es.github.io/2026/07/14/python-functions-scope/">
+  <meta property="og:image" content="https://candyk1s2es.github.io/img/bg.webp">
+  <meta property="article:published_time" content="2026-07-14T00:19:00.000Z">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Python 函数与作用域：def、全局变量与 global · Candy_K1s2es Blog">
+  <meta name="twitter:description" content="def 定义函数、全局变量与局部变量的区别、同名遮蔽，以及 global 关键字的用法。">
+  <meta name="twitter:image" content="https://candyk1s2es.github.io/img/bg.webp">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="/favicon.ico">
+<meta name="generator" content="Hexo 8.1.2"></head>
+<body id="top" class="is-sub">
+  <div class="bg" aria-hidden="true">
+    <div class="bg__drift" id="bg-drift">
+      <picture>
+        
+        <img src="/img/bg-blur.webp" alt="" fetchpriority="high" decoding="async">
+      </picture>
+    </div>
+    <span class="bg__tint"></span>
+  </div>
+
+  <div class="cursor" id="cursor" aria-hidden="true">
+    <img class="cursor__arrow" src="/img/cursor-arrow.png" alt="">
+    <img class="cursor__sticker" src="/img/cursor-head.webp" alt="">
+  </div>
+
+  <div class="scroll-rail" id="scroll-rail" aria-hidden="true">
+    <span class="scroll-rail__bead" id="scroll-bead"></span>
+  </div>
+
+  <main class="stage">
+    
+<article class="article">
+  
+<a class="back-float back-float--article" href="/posts/" aria-label="返回上级" title="返回上级" data-back-history="true">
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M12 19l-7-7 7-7"/></svg>
+</a>
+
+  <div class="article__card">
+    
+<nav class="page-nav" aria-label="栏目导航">
+  
+    <a href="/posts/">全部文章</a>
+  
+    <a href="/archives/">归档</a>
+  
+    <a href="/categories/">分类</a>
+  
+    <a href="/about/">关于</a>
+  
+</nav>
+    <p class="eyebrow"><span class="eyebrow__dot"></span>NOTE</p>
+
+    <h1 class="article__title">Python 函数与作用域：def、全局变量与 global</h1>
+
+    <div class="article__meta">
+      <img class="article__avatar" src="/img/avatar-candy.webp" width="34" height="34" decoding="async" alt="">
+      <span>Candy_K1s2es</span>
+      <i>·</i>
+      <time datetime="2026-07-14T00:19:00.000Z">2026-07-14</time>
+      <i>·</i><a href="/categories/Python-%E5%9F%BA%E7%A1%80/">Python 基础</a>
+      <i>·</i><span>Python · 函数</span>
+      <i>·</i>
+      <span>2 分钟</span>
+    </div>
+
+    
+      <blockquote class="article__abstract">def 定义函数、全局变量与局部变量的区别、同名遮蔽，以及 global 关键字的用法。</blockquote>
+    
+
+    <div class="article__content post__content">
+      <h2 id="用-def-定义函数"><a href="#用-def-定义函数" class="headerlink" title="用 def 定义函数"></a>用 def 定义函数</h2><pre class="language-python" data-language="python"><code class="language-python"><span class="token keyword">def</span> <span class="token function">myfunc</span><span class="token punctuation">(</span>x<span class="token punctuation">)</span><span class="token punctuation">:</span>
+    <span class="token keyword">print</span><span class="token punctuation">(</span>x<span class="token punctuation">)</span>
+
+myfunc<span class="token punctuation">(</span><span class="token number">5</span><span class="token punctuation">)</span>   <span class="token comment"># 5</span></code></pre>
+
+<p><code>def 函数名():</code> 就能创建一个函数，带参数就写在括号里，函数体靠缩进表示。</p>
+<h2 id="全局变量与局部变量"><a href="#全局变量与局部变量" class="headerlink" title="全局变量与局部变量"></a>全局变量与局部变量</h2><p>在<strong>函数外部</strong>创建的变量叫<strong>全局变量</strong>，函数内外部都可以使用。</p>
+<p>在<strong>函数内部</strong>创建的变量叫<strong>局部变量</strong>，只能在函数内部使用。局部变量可以和全局变量同名，且互不覆盖。</p>
+<pre class="language-python" data-language="python"><code class="language-python">x <span class="token operator">=</span> <span class="token number">5</span>            <span class="token comment"># 全局变量</span>
+
+<span class="token keyword">def</span> <span class="token function">myfunc2</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+    x <span class="token operator">=</span> <span class="token string">"eat"</span>    <span class="token comment"># 局部变量，和全局 x 同名但互不影响</span>
+    <span class="token keyword">print</span><span class="token punctuation">(</span>x<span class="token punctuation">)</span>     <span class="token comment"># eat</span>
+
+myfunc2<span class="token punctuation">(</span><span class="token punctuation">)</span>
+<span class="token keyword">print</span><span class="token punctuation">(</span>x<span class="token punctuation">)</span>         <span class="token comment"># 5，全局变量没有被改</span></code></pre>
+
+<h2 id="global：在函数里修改全局变量"><a href="#global：在函数里修改全局变量" class="headerlink" title="global：在函数里修改全局变量"></a>global：在函数里修改全局变量</h2><p>如果确实想在函数内部改全局变量，用 <code>global</code> 声明：</p>
+<pre class="language-python" data-language="python"><code class="language-python">x <span class="token operator">=</span> <span class="token number">5</span>
+
+<span class="token keyword">def</span> <span class="token function">myfunc3</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+    <span class="token keyword">global</span> x     <span class="token comment"># 告诉 Python 这里的 x 是全局那个</span>
+    x <span class="token operator">=</span> <span class="token string">"eat"</span>
+    <span class="token keyword">print</span><span class="token punctuation">(</span>x<span class="token punctuation">)</span>     <span class="token comment"># eat</span>
+
+myfunc3<span class="token punctuation">(</span><span class="token punctuation">)</span>
+<span class="token keyword">print</span><span class="token punctuation">(</span>x<span class="token punctuation">)</span>         <span class="token comment"># eat，全局变量被修改了</span></code></pre>
+
+<p><code>global x</code> 之后对 <code>x</code> 的赋值，改的就是全局变量本身；如果不写 <code>global</code>，那只是一个同名的局部变量。</p>
+<h2 id="常见补充：默认参数与返回值"><a href="#常见补充：默认参数与返回值" class="headerlink" title="常见补充：默认参数与返回值"></a>常见补充：默认参数与返回值</h2><pre class="language-python" data-language="python"><code class="language-python"><span class="token keyword">def</span> <span class="token function">greet</span><span class="token punctuation">(</span>name<span class="token punctuation">,</span> greeting<span class="token operator">=</span><span class="token string">"你好"</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+    <span class="token keyword">return</span> greeting <span class="token operator">+</span> <span class="token string">"，"</span> <span class="token operator">+</span> name
+
+<span class="token keyword">print</span><span class="token punctuation">(</span>greet<span class="token punctuation">(</span><span class="token string">"小明"</span><span class="token punctuation">)</span><span class="token punctuation">)</span>            <span class="token comment"># 你好，小明</span>
+<span class="token keyword">print</span><span class="token punctuation">(</span>greet<span class="token punctuation">(</span><span class="token string">"小明"</span><span class="token punctuation">,</span> <span class="token string">"早上好"</span><span class="token punctuation">)</span><span class="token punctuation">)</span>   <span class="token comment"># 早上好，小明</span></code></pre>
+
+<ul>
+<li>参数可以带默认值，调用时不传就用默认值；</li>
+<li><code>return</code> 把结果交回调用处，没有 <code>return</code> 的函数返回 <code>None</code>。</li>
+</ul>
+<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>概念</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>全局变量</td>
+<td>函数外创建，处处可用</td>
+</tr>
+<tr>
+<td>局部变量</td>
+<td>函数内创建，只在该函数内可用，可与全局变量同名</td>
+</tr>
+<tr>
+<td><code>global</code></td>
+<td>在函数内声明后，可以修改全局变量</td>
+</tr>
+<tr>
+<td><code>def</code></td>
+<td>定义函数，缩进 4 空格写函数体</td>
+</tr>
+</tbody></table></div>
+
+    </div>
+
+    
+      <div class="article__tags">
+        <a href="/tags/Python/">Python</a><a href="/tags/%E5%87%BD%E6%95%B0/">函数</a>
+      </div>
+    
+
+    <footer class="article__foot">
+      <a class="article__nav" href="/2026/07/15/java-inner-class-cartitem/">← Java 内部类：购物车条目 CartItem 与 this$0</a>
+      <a class="article__nav article__nav--next" href="/2026/06/28/java-field-default-values/">Java 成员变量的默认值与 User 实体类 →</a>
+    </footer>
+
+    
+<footer id="site-foot" class="site-foot" aria-label="页脚">
+  
+  <div class="site-foot__main">
+    <div class="site-foot__brand">
+      <p class="site-foot__name"><span class="brand__dot"></span>Candy_K1s2es Blog</p>
+      <p class="site-foot__tagline">写代码，也写点别的。</p>
+    </div>
+    <nav class="site-foot__col" aria-label="页脚导航">
+      <span class="site-foot__label">INDEX</span>
+      <div class="site-foot__links">
+        
+        <a class="site-foot__link" href="/posts/">全部文章</a>
+        
+        <a class="site-foot__link" href="/archives/">归档</a>
+        
+        <a class="site-foot__link" href="/categories/">分类</a>
+        
+        <a class="site-foot__link" href="/about/">关于</a>
+        
+      </div>
+    </nav>
+    <nav class="site-foot__col" aria-label="其他链接">
+      <span class="site-foot__label">ELSEWHERE</span>
+      <div class="site-foot__links">
+        <a class="site-foot__link" href="https://github.com/CandyK1s2es" target=&#34;_blank&#34; rel=&#34;noopener&#34;>GitHub <span class="site-foot__ext">↗</span></a>
+        <a class="site-foot__link" href="/atom.xml" type="application/atom+xml">RSS</a>
+      </div>
+    </nav>
+  </div>
+  
+  <div class="site-foot__base">
+    <span class="site-foot__copy">© 2026 Candy_K1s2es</span>
+    <span class="site-foot__made">Made with Hexo · 纸与墨</span>
+    <a class="site-foot__top" href="#top" data-top>回到顶部
+      <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+    </a>
+  </div>
+</footer>
+
+  </div>
+
+  <aside class="toc" id="toc" hidden>
+    <p class="toc__title">目录</p>
+    <ul class="toc__list" id="toc-list"></ul>
+  </aside>
+</article>
+
+  </main>
+
+  <button class="to-top" type="button" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+  </button>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>

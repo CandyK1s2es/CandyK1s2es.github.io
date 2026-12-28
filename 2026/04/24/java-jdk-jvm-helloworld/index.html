@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Java 起步：JDK、JRE、JVM 与第一个 HelloWorld · Candy_K1s2es Blog</title>
+  <meta name="description" content="JDK/JRE/JVM 三者的关系、PATH 与 JAVA_HOME 怎么配、javac 编译与 java 运行，以及 main 方法为什么那样写。">
+  <meta name="author" content="Candy_K1s2es">
+  <meta name="theme-color" content="#FBF3DD">
+  <link rel="canonical" href="https://candyk1s2es.github.io/2026/04/24/java-jdk-jvm-helloworld/">
+  <link rel="alternate" type="application/atom+xml" title="Candy_K1s2es Blog" href="/atom.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Candy_K1s2es Blog">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Java 起步：JDK、JRE、JVM 与第一个 HelloWorld · Candy_K1s2es Blog">
+  <meta property="og:description" content="JDK/JRE/JVM 三者的关系、PATH 与 JAVA_HOME 怎么配、javac 编译与 java 运行，以及 main 方法为什么那样写。">
+  <meta property="og:url" content="https://candyk1s2es.github.io/2026/04/24/java-jdk-jvm-helloworld/">
+  <meta property="og:image" content="https://candyk1s2es.github.io/img/bg.webp">
+  <meta property="article:published_time" content="2026-04-24T00:50:00.000Z">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Java 起步：JDK、JRE、JVM 与第一个 HelloWorld · Candy_K1s2es Blog">
+  <meta name="twitter:description" content="JDK/JRE/JVM 三者的关系、PATH 与 JAVA_HOME 怎么配、javac 编译与 java 运行，以及 main 方法为什么那样写。">
+  <meta name="twitter:image" content="https://candyk1s2es.github.io/img/bg.webp">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="/favicon.ico">
+<meta name="generator" content="Hexo 8.1.2"></head>
+<body id="top" class="is-sub">
+  <div class="bg" aria-hidden="true">
+    <div class="bg__drift" id="bg-drift">
+      <picture>
+        
+        <img src="/img/bg-blur.webp" alt="" fetchpriority="high" decoding="async">
+      </picture>
+    </div>
+    <span class="bg__tint"></span>
+  </div>
+
+  <div class="cursor" id="cursor" aria-hidden="true">
+    <img class="cursor__arrow" src="/img/cursor-arrow.png" alt="">
+    <img class="cursor__sticker" src="/img/cursor-head.webp" alt="">
+  </div>
+
+  <div class="scroll-rail" id="scroll-rail" aria-hidden="true">
+    <span class="scroll-rail__bead" id="scroll-bead"></span>
+  </div>
+
+  <main class="stage">
+    
+<article class="article">
+  
+<a class="back-float back-float--article" href="/posts/" aria-label="返回上级" title="返回上级" data-back-history="true">
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M12 19l-7-7 7-7"/></svg>
+</a>
+
+  <div class="article__card">
+    
+<nav class="page-nav" aria-label="栏目导航">
+  
+    <a href="/posts/">全部文章</a>
+  
+    <a href="/archives/">归档</a>
+  
+    <a href="/categories/">分类</a>
+  
+    <a href="/about/">关于</a>
+  
+</nav>
+    <p class="eyebrow"><span class="eyebrow__dot"></span>NOTE</p>
+
+    <h1 class="article__title">Java 起步：JDK、JRE、JVM 与第一个 HelloWorld</h1>
+
+    <div class="article__meta">
+      <img class="article__avatar" src="/img/avatar-candy.webp" width="34" height="34" decoding="async" alt="">
+      <span>Candy_K1s2es</span>
+      <i>·</i>
+      <time datetime="2026-04-24T00:50:00.000Z">2026-04-24</time>
+      <i>·</i><a href="/categories/Java-%E5%9F%BA%E7%A1%80/">Java 基础</a>
+      <i>·</i><span>Java · 环境搭建</span>
+      <i>·</i>
+      <span>3 分钟</span>
+    </div>
+
+    
+      <blockquote class="article__abstract">JDK/JRE/JVM 三者的关系、PATH 与 JAVA_HOME 怎么配、javac 编译与 java 运行，以及 main 方法为什么那样写。</blockquote>
+    
+
+    <div class="article__content post__content">
+      <h2 id="JDK、JRE、JVM-是什么关系"><a href="#JDK、JRE、JVM-是什么关系" class="headerlink" title="JDK、JRE、JVM 是什么关系"></a>JDK、JRE、JVM 是什么关系</h2><p>刚学 Java 最容易搞混这三个缩写，其实它们是层层包含的：</p>
+<ul>
+<li><strong>JDK</strong>（Java Development Kit）：开发工具包，包含 JRE 加上编译器 <code>javac</code> 等开发工具；</li>
+<li><strong>JRE</strong>（Java Runtime Environment）：运行环境，包含 JVM 加核心类库；</li>
+<li><strong>JVM</strong>（Java Virtual Machine）：真正执行字节码的那一层。</li>
+</ul>
+<p>所以装了 JDK 就不用再单独装 JRE。</p>
+<p>「一次编写，到处运行」真正负责跨平台的是 <strong>JVM</strong>：<code>javac</code> 只负责把 <code>.java</code> 编译成与平台无关的字节码 <code>.class</code>，把字节码翻译成当前系统机器指令的是 JVM。每个系统上装各自的 JVM，字节码本身不用改。</p>
+<h2 id="配环境变量：PATH-与-JAVA-HOME"><a href="#配环境变量：PATH-与-JAVA-HOME" class="headerlink" title="配环境变量：PATH 与 JAVA_HOME"></a>配环境变量：PATH 与 JAVA_HOME</h2><p>装完 JDK 后，命令行敲 <code>java -version</code> 提示「不是内部或外部命令」，问题通常出在环境变量：</p>
+<ul>
+<li><code>JAVA_HOME</code>：指向 JDK 的安装根目录（比如 <code>C:\Program Files\Java\jdk1.8.0_333</code>）；</li>
+<li><code>PATH</code>：加上 <code>%JAVA_HOME%\bin</code>，这样在任何目录下都能调到 <code>javac</code> 和 <code>java</code>。</li>
+</ul>
+<p>两个坑记录一下：</p>
+<ol>
+<li>如果 PATH 指到了 <code>jre\bin</code>，会出现「有 java、没有 javac」——因为 <code>javac</code> 只在 JDK 的 <code>bin</code> 里；</li>
+<li>改完环境变量<strong>必须重新打开命令行窗口</strong>才会生效。</li>
+</ol>
+<p>验证安装成功：</p>
+<pre class="language-bash" data-language="bash"><code class="language-bash"><span class="token function">java</span> <span class="token parameter variable">-version</span>
+javac <span class="token parameter variable">-version</span></code></pre>
+
+<p>两条命令都能看到版本号就说明环境配好了。</p>
+<h2 id="第一个程序：HelloWorld"><a href="#第一个程序：HelloWorld" class="headerlink" title="第一个程序：HelloWorld"></a>第一个程序：HelloWorld</h2><pre class="language-java" data-language="java"><code class="language-java"><span class="token keyword">public</span> <span class="token keyword">class</span> <span class="token class-name">HelloWorld</span> <span class="token punctuation">&#123;</span>
+    <span class="token comment">// main 方法是 Java 程序的入口</span>
+    <span class="token keyword">public</span> <span class="token keyword">static</span> <span class="token keyword">void</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token class-name">String</span><span class="token punctuation">[</span><span class="token punctuation">]</span> args<span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+        <span class="token class-name">System</span><span class="token punctuation">.</span>out<span class="token punctuation">.</span><span class="token function">println</span><span class="token punctuation">(</span><span class="token string">"这是我的第一个 Java 程序！"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">&#125;</span>
+<span class="token punctuation">&#125;</span></code></pre>
+
+<p>编译与运行（两步是分开的）：</p>
+<pre class="language-bash" data-language="bash"><code class="language-bash">javac HelloWorld.java   <span class="token comment"># 生成 HelloWorld.class 字节码</span>
+<span class="token function">java</span> HelloWorld         <span class="token comment"># 运行，输出文字</span></code></pre>
+
+<h2 id="几个一定要注意的规则"><a href="#几个一定要注意的规则" class="headerlink" title="几个一定要注意的规则"></a>几个一定要注意的规则</h2><ul>
+<li><strong>public 类的类名必须和文件名完全一致</strong>（包括大小写）。把 <code>public class HelloWorld</code> 改成 <code>Hello</code> 而文件名不改，<code>javac</code> 会直接报 <code>class Hello is public, should be declared in a file named Hello.java</code>。</li>
+<li><strong>main 方法的签名是固定的</strong>：<code>public static void main(String[] args)</code>，JVM 按这个签名找入口，少写 <code>String[] args</code> 就报找不到 main 方法。</li>
+<li><code>String[] args</code> 用来接收命令行参数：执行 <code>java HelloWorld abc 123</code> 时，<code>args[0]</code> 是 <code>&quot;abc&quot;</code>，<code>args[1]</code> 是 <code>&quot;123&quot;</code>。</li>
+<li>注释：<code>// 单行注释</code>，<code>/* 多行注释 */</code>；新手最容易踩的坑是把引号、分号打成中文全角符号，编译会报 <code>illegal character</code>。</li>
+</ul>
+<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>名词</th>
+<th>一句话</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>JDK</td>
+<td>开发工具包，带 <code>javac</code></td>
+</tr>
+<tr>
+<td>JRE</td>
+<td>运行环境，带类库</td>
+</tr>
+<tr>
+<td>JVM</td>
+<td>执行字节码，跨平台的关键</td>
+</tr>
+<tr>
+<td><code>javac 文件名.java</code></td>
+<td>编译，生成 <code>.class</code></td>
+</tr>
+<tr>
+<td><code>java 类名</code></td>
+<td>运行</td>
+</tr>
+</tbody></table></div>
+
+    </div>
+
+    
+      <div class="article__tags">
+        <a href="/tags/Java/">Java</a><a href="/tags/%E7%8E%AF%E5%A2%83%E6%90%AD%E5%BB%BA/">环境搭建</a>
+      </div>
+    
+
+    <footer class="article__foot">
+      <a class="article__nav" href="/2026/05/04/java-generics-hashmap-key/">← Java 泛型入门与 HashMap 的键</a>
+      <a class="article__nav article__nav--next" href="/2026/04/18/rce-basics/">RCE 基础：命令执行与代码执行 →</a>
+    </footer>
+
+    
+<footer id="site-foot" class="site-foot" aria-label="页脚">
+  
+  <div class="site-foot__main">
+    <div class="site-foot__brand">
+      <p class="site-foot__name"><span class="brand__dot"></span>Candy_K1s2es Blog</p>
+      <p class="site-foot__tagline">写代码，也写点别的。</p>
+    </div>
+    <nav class="site-foot__col" aria-label="页脚导航">
+      <span class="site-foot__label">INDEX</span>
+      <div class="site-foot__links">
+        
+        <a class="site-foot__link" href="/posts/">全部文章</a>
+        
+        <a class="site-foot__link" href="/archives/">归档</a>
+        
+        <a class="site-foot__link" href="/categories/">分类</a>
+        
+        <a class="site-foot__link" href="/about/">关于</a>
+        
+      </div>
+    </nav>
+    <nav class="site-foot__col" aria-label="其他链接">
+      <span class="site-foot__label">ELSEWHERE</span>
+      <div class="site-foot__links">
+        <a class="site-foot__link" href="https://github.com/CandyK1s2es" target=&#34;_blank&#34; rel=&#34;noopener&#34;>GitHub <span class="site-foot__ext">↗</span></a>
+        <a class="site-foot__link" href="/atom.xml" type="application/atom+xml">RSS</a>
+      </div>
+    </nav>
+  </div>
+  
+  <div class="site-foot__base">
+    <span class="site-foot__copy">© 2026 Candy_K1s2es</span>
+    <span class="site-foot__made">Made with Hexo · 纸与墨</span>
+    <a class="site-foot__top" href="#top" data-top>回到顶部
+      <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+    </a>
+  </div>
+</footer>
+
+  </div>
+
+  <aside class="toc" id="toc" hidden>
+    <p class="toc__title">目录</p>
+    <ul class="toc__list" id="toc-list"></ul>
+  </aside>
+</article>
+
+  </main>
+
+  <button class="to-top" type="button" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+  </button>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Python f-string 与转义字符 · Candy_K1s2es Blog</title>
+  <meta name="description" content="f-string 的占位符、格式修饰与算术；反斜杠转义字符速查（\n、\t、\\、\&#34; 等）。">
+  <meta name="author" content="Candy_K1s2es">
+  <meta name="theme-color" content="#FBF3DD">
+  <link rel="canonical" href="https://candyk1s2es.github.io/2026/04/05/python-fstring-escape/">
+  <link rel="alternate" type="application/atom+xml" title="Candy_K1s2es Blog" href="/atom.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Candy_K1s2es Blog">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Python f-string 与转义字符 · Candy_K1s2es Blog">
+  <meta property="og:description" content="f-string 的占位符、格式修饰与算术；反斜杠转义字符速查（\n、\t、\\、\&#34; 等）。">
+  <meta property="og:url" content="https://candyk1s2es.github.io/2026/04/05/python-fstring-escape/">
+  <meta property="og:image" content="https://candyk1s2es.github.io/img/bg.webp">
+  <meta property="article:published_time" content="2026-04-05T15:07:00.000Z">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Python f-string 与转义字符 · Candy_K1s2es Blog">
+  <meta name="twitter:description" content="f-string 的占位符、格式修饰与算术；反斜杠转义字符速查（\n、\t、\\、\&#34; 等）。">
+  <meta name="twitter:image" content="https://candyk1s2es.github.io/img/bg.webp">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="/favicon.ico">
+<meta name="generator" content="Hexo 8.1.2"></head>
+<body id="top" class="is-sub">
+  <div class="bg" aria-hidden="true">
+    <div class="bg__drift" id="bg-drift">
+      <picture>
+        
+        <img src="/img/bg-blur.webp" alt="" fetchpriority="high" decoding="async">
+      </picture>
+    </div>
+    <span class="bg__tint"></span>
+  </div>
+
+  <div class="cursor" id="cursor" aria-hidden="true">
+    <img class="cursor__arrow" src="/img/cursor-arrow.png" alt="">
+    <img class="cursor__sticker" src="/img/cursor-head.webp" alt="">
+  </div>
+
+  <div class="scroll-rail" id="scroll-rail" aria-hidden="true">
+    <span class="scroll-rail__bead" id="scroll-bead"></span>
+  </div>
+
+  <main class="stage">
+    
+<article class="article">
+  
+<a class="back-float back-float--article" href="/posts/" aria-label="返回上级" title="返回上级" data-back-history="true">
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M12 19l-7-7 7-7"/></svg>
+</a>
+
+  <div class="article__card">
+    
+<nav class="page-nav" aria-label="栏目导航">
+  
+    <a href="/posts/">全部文章</a>
+  
+    <a href="/archives/">归档</a>
+  
+    <a href="/categories/">分类</a>
+  
+    <a href="/about/">关于</a>
+  
+</nav>
+    <p class="eyebrow"><span class="eyebrow__dot"></span>NOTE</p>
+
+    <h1 class="article__title">Python f-string 与转义字符</h1>
+
+    <div class="article__meta">
+      <img class="article__avatar" src="/img/avatar-candy.webp" width="34" height="34" decoding="async" alt="">
+      <span>Candy_K1s2es</span>
+      <i>·</i>
+      <time datetime="2026-04-05T15:07:00.000Z">2026-04-05</time>
+      <i>·</i><a href="/categories/Python-%E5%AD%97%E7%AC%A6%E4%B8%B2/">Python 字符串</a>
+      <i>·</i><span>字符串 · Python · f-string</span>
+      <i>·</i>
+      <span>3 分钟</span>
+    </div>
+
+    
+      <blockquote class="article__abstract">f-string 的占位符、格式修饰与算术；反斜杠转义字符速查（\n、\t、\\、\&#34; 等）。</blockquote>
+    
+
+    <div class="article__content post__content">
+      <h2 id="f-string：在字符串里嵌入变量"><a href="#f-string：在字符串里嵌入变量" class="headerlink" title="f-string：在字符串里嵌入变量"></a>f-string：在字符串里嵌入变量</h2><p>想在字符串中间插入变量的值，最顺手的方式是 <strong>f-string</strong>：在引号前加一个 <code>f</code>，用 <code>{}</code> 作为占位符。</p>
+<pre class="language-python" data-language="python"><code class="language-python">age <span class="token operator">=</span> <span class="token number">36</span>
+txt <span class="token operator">=</span> <span class="token string-interpolation"><span class="token string">f"My name is John, I am </span><span class="token interpolation"><span class="token punctuation">&#123;</span>age<span class="token punctuation">&#125;</span></span><span class="token string">"</span></span>
+<span class="token keyword">print</span><span class="token punctuation">(</span>txt<span class="token punctuation">)</span>   <span class="token comment"># My name is John, I am 36</span></code></pre>
+
+<p>不写 <code>f</code> 的话，<code>{}</code> 会被当成普通文字原样输出。</p>
+<h2 id="占位符里可以加格式修饰"><a href="#占位符里可以加格式修饰" class="headerlink" title="占位符里可以加格式修饰"></a>占位符里可以加格式修饰</h2><pre class="language-python" data-language="python"><code class="language-python">price <span class="token operator">=</span> <span class="token number">59</span>
+txt <span class="token operator">=</span> <span class="token string-interpolation"><span class="token string">f"The price is </span><span class="token interpolation"><span class="token punctuation">&#123;</span>price<span class="token punctuation">:</span><span class="token format-spec">.2f</span><span class="token punctuation">&#125;</span></span><span class="token string"> dollars"</span></span>
+<span class="token keyword">print</span><span class="token punctuation">(</span>txt<span class="token punctuation">)</span>   <span class="token comment"># The price is 59.00 dollars</span></code></pre>
+
+<p><code>:.2f</code> 表示保留两位小数。</p>
+<h2 id="占位符里可以做运算"><a href="#占位符里可以做运算" class="headerlink" title="占位符里可以做运算"></a>占位符里可以做运算</h2><pre class="language-python" data-language="python"><code class="language-python">txt <span class="token operator">=</span> <span class="token string-interpolation"><span class="token string">f"The price is </span><span class="token interpolation"><span class="token punctuation">&#123;</span><span class="token number">1000</span> <span class="token operator">*</span> <span class="token number">20</span><span class="token punctuation">&#125;</span></span><span class="token string"> dollars"</span></span>
+<span class="token keyword">print</span><span class="token punctuation">(</span>txt<span class="token punctuation">)</span>   <span class="token comment"># The price is 20000 dollars</span></code></pre>
+
+<p>占位符里还可以调用函数、写条件表达式等。</p>
+<h2 id="转义字符"><a href="#转义字符" class="headerlink" title="转义字符"></a>转义字符</h2><p>字符串的引号本身不能直接在同类引号里出现，这时候要用反斜杠 <code>\</code> 转义：</p>
+<pre class="language-python" data-language="python"><code class="language-python"><span class="token comment"># 会报错：双引号里又出现双引号</span>
+<span class="token comment"># txt = "We are the so-called "Vikings" from the north."</span>
+
+txt <span class="token operator">=</span> <span class="token string">"We are the so-called \"Vikings\" from the north."</span>
+<span class="token keyword">print</span><span class="token punctuation">(</span>txt<span class="token punctuation">)</span>   <span class="token comment"># We are the so-called "Vikings" from the north.</span></code></pre>
+
+<p>常用的转义字符：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>写法</th>
+<th>含义</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>\&#39;</code></td>
+<td>单引号</td>
+<td><code>&#39;it\&#39;s&#39;</code> → <code>it&#39;s</code></td>
+</tr>
+<tr>
+<td><code>\&quot;</code></td>
+<td>双引号</td>
+<td>见上</td>
+</tr>
+<tr>
+<td><code>\\</code></td>
+<td>反斜杠本身</td>
+<td><code>&quot;a\\b&quot;</code> → <code>a\b</code></td>
+</tr>
+<tr>
+<td><code>\n</code></td>
+<td>换行</td>
+<td><code>&quot;1\n2&quot;</code> 分两行显示</td>
+</tr>
+<tr>
+<td><code>\r</code></td>
+<td>回车</td>
+<td>光标回到行首</td>
+</tr>
+<tr>
+<td><code>\t</code></td>
+<td>制表符</td>
+<td>相当于一个 Tab</td>
+</tr>
+<tr>
+<td><code>\b</code></td>
+<td>退格</td>
+<td>删掉前一个字符</td>
+</tr>
+<tr>
+<td><code>\f</code></td>
+<td>换页</td>
+<td>换页符</td>
+</tr>
+<tr>
+<td><code>\110</code></td>
+<td>八进制</td>
+<td>对应字符 <code>H</code></td>
+</tr>
+<tr>
+<td><code>\x46</code></td>
+<td>十六进制</td>
+<td>对应字符 <code>F</code></td>
+</tr>
+</tbody></table></div>
+<pre class="language-python" data-language="python"><code class="language-python"><span class="token keyword">print</span><span class="token punctuation">(</span><span class="token string">"12\n3"</span><span class="token punctuation">)</span>     <span class="token comment"># 1、2 在一行，3 在下一行</span>
+<span class="token keyword">print</span><span class="token punctuation">(</span><span class="token string">"12\t3"</span><span class="token punctuation">)</span>     <span class="token comment"># 12    3（中间是 Tab）</span>
+<span class="token keyword">print</span><span class="token punctuation">(</span><span class="token string">"a\\b"</span><span class="token punctuation">)</span>      <span class="token comment"># a\b</span></code></pre>
+
+<h2 id="原始字符串：不想转义的时候"><a href="#原始字符串：不想转义的时候" class="headerlink" title="原始字符串：不想转义的时候"></a>原始字符串：不想转义的时候</h2><p>在字符串前加 <code>r</code>，反斜杠就不再是转义符，写 Windows 路径时特别有用：</p>
+<pre class="language-python" data-language="python"><code class="language-python"><span class="token keyword">print</span><span class="token punctuation">(</span><span class="token string">r"C:\Users\name"</span><span class="token punctuation">)</span>   <span class="token comment"># C:\Users\name</span></code></pre>
+
+<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><ul>
+<li><code>f&quot;...&quot;</code> 用 <code>{}</code> 占位，可以加格式修饰（如 <code>:.2f</code>），也能做运算；</li>
+<li>反斜杠 <code>\</code> 用来转义引号、换行、制表符等；</li>
+<li><code>r&quot;...&quot;</code> 是原始字符串，反斜杠原样保留。</li>
+</ul>
+
+    </div>
+
+    
+      <div class="article__tags">
+        <a href="/tags/%E5%AD%97%E7%AC%A6%E4%B8%B2/">字符串</a><a href="/tags/Python/">Python</a><a href="/tags/f-string/">f-string</a>
+      </div>
+    
+
+    <footer class="article__foot">
+      <a class="article__nav" href="/2026/04/08/java-main-console-menu/">← Java main 方法与控制台菜单排版</a>
+      <a class="article__nav article__nav--next" href="/2026/03/22/java-multithreading-oversell/">Java 多线程：20 个线程抢 10 件库存的超卖复现 →</a>
+    </footer>
+
+    
+<footer id="site-foot" class="site-foot" aria-label="页脚">
+  
+  <div class="site-foot__main">
+    <div class="site-foot__brand">
+      <p class="site-foot__name"><span class="brand__dot"></span>Candy_K1s2es Blog</p>
+      <p class="site-foot__tagline">写代码，也写点别的。</p>
+    </div>
+    <nav class="site-foot__col" aria-label="页脚导航">
+      <span class="site-foot__label">INDEX</span>
+      <div class="site-foot__links">
+        
+        <a class="site-foot__link" href="/posts/">全部文章</a>
+        
+        <a class="site-foot__link" href="/archives/">归档</a>
+        
+        <a class="site-foot__link" href="/categories/">分类</a>
+        
+        <a class="site-foot__link" href="/about/">关于</a>
+        
+      </div>
+    </nav>
+    <nav class="site-foot__col" aria-label="其他链接">
+      <span class="site-foot__label">ELSEWHERE</span>
+      <div class="site-foot__links">
+        <a class="site-foot__link" href="https://github.com/CandyK1s2es" target=&#34;_blank&#34; rel=&#34;noopener&#34;>GitHub <span class="site-foot__ext">↗</span></a>
+        <a class="site-foot__link" href="/atom.xml" type="application/atom+xml">RSS</a>
+      </div>
+    </nav>
+  </div>
+  
+  <div class="site-foot__base">
+    <span class="site-foot__copy">© 2026 Candy_K1s2es</span>
+    <span class="site-foot__made">Made with Hexo · 纸与墨</span>
+    <a class="site-foot__top" href="#top" data-top>回到顶部
+      <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+    </a>
+  </div>
+</footer>
+
+  </div>
+
+  <aside class="toc" id="toc" hidden>
+    <p class="toc__title">目录</p>
+    <ul class="toc__list" id="toc-list"></ul>
+  </aside>
+</article>
+
+  </main>
+
+  <button class="to-top" type="button" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+  </button>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Java 接口：面向接口编程与依赖倒置 · Candy_K1s2es Blog</title>
+  <meta name="description" content="把 GoodsDao 抽成 IGoodsDao 接口，菜单类依赖接口而不是实现：什么是依赖倒置，default 方法又有什么用。">
+  <meta name="author" content="Candy_K1s2es">
+  <meta name="theme-color" content="#FBF3DD">
+  <link rel="canonical" href="https://candyk1s2es.github.io/2025/11/05/java-interface-dao/">
+  <link rel="alternate" type="application/atom+xml" title="Candy_K1s2es Blog" href="/atom.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Candy_K1s2es Blog">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Java 接口：面向接口编程与依赖倒置 · Candy_K1s2es Blog">
+  <meta property="og:description" content="把 GoodsDao 抽成 IGoodsDao 接口，菜单类依赖接口而不是实现：什么是依赖倒置，default 方法又有什么用。">
+  <meta property="og:url" content="https://candyk1s2es.github.io/2025/11/05/java-interface-dao/">
+  <meta property="og:image" content="https://candyk1s2es.github.io/img/bg.webp">
+  <meta property="article:published_time" content="2025-11-05T07:00:00.000Z">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Java 接口：面向接口编程与依赖倒置 · Candy_K1s2es Blog">
+  <meta name="twitter:description" content="把 GoodsDao 抽成 IGoodsDao 接口，菜单类依赖接口而不是实现：什么是依赖倒置，default 方法又有什么用。">
+  <meta name="twitter:image" content="https://candyk1s2es.github.io/img/bg.webp">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="/favicon.ico">
+<meta name="generator" content="Hexo 8.1.2"></head>
+<body id="top" class="is-sub">
+  <div class="bg" aria-hidden="true">
+    <div class="bg__drift" id="bg-drift">
+      <picture>
+        
+        <img src="/img/bg-blur.webp" alt="" fetchpriority="high" decoding="async">
+      </picture>
+    </div>
+    <span class="bg__tint"></span>
+  </div>
+
+  <div class="cursor" id="cursor" aria-hidden="true">
+    <img class="cursor__arrow" src="/img/cursor-arrow.png" alt="">
+    <img class="cursor__sticker" src="/img/cursor-head.webp" alt="">
+  </div>
+
+  <div class="scroll-rail" id="scroll-rail" aria-hidden="true">
+    <span class="scroll-rail__bead" id="scroll-bead"></span>
+  </div>
+
+  <main class="stage">
+    
+<article class="article">
+  
+<a class="back-float back-float--article" href="/posts/" aria-label="返回上级" title="返回上级" data-back-history="true">
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M12 19l-7-7 7-7"/></svg>
+</a>
+
+  <div class="article__card">
+    
+<nav class="page-nav" aria-label="栏目导航">
+  
+    <a href="/posts/">全部文章</a>
+  
+    <a href="/archives/">归档</a>
+  
+    <a href="/categories/">分类</a>
+  
+    <a href="/about/">关于</a>
+  
+</nav>
+    <p class="eyebrow"><span class="eyebrow__dot"></span>NOTE</p>
+
+    <h1 class="article__title">Java 接口：面向接口编程与依赖倒置</h1>
+
+    <div class="article__meta">
+      <img class="article__avatar" src="/img/avatar-candy.webp" width="34" height="34" decoding="async" alt="">
+      <span>Candy_K1s2es</span>
+      <i>·</i>
+      <time datetime="2025-11-05T07:00:00.000Z">2025-11-05</time>
+      <i>·</i><a href="/categories/Java-%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/">Java 面向对象</a>
+      <i>·</i><span>Java · 接口</span>
+      <i>·</i>
+      <span>4 分钟</span>
+    </div>
+
+    
+      <blockquote class="article__abstract">把 GoodsDao 抽成 IGoodsDao 接口，菜单类依赖接口而不是实现：什么是依赖倒置，default 方法又有什么用。</blockquote>
+    
+
+    <div class="article__content post__content">
+      <h2 id="定义接口-IGoodsDao"><a href="#定义接口-IGoodsDao" class="headerlink" title="定义接口 IGoodsDao"></a>定义接口 IGoodsDao</h2><pre class="language-java" data-language="java"><code class="language-java"><span class="token keyword">package</span> <span class="token namespace">com<span class="token punctuation">.</span>supermarket<span class="token punctuation">.</span>dao</span><span class="token punctuation">;</span>
+
+<span class="token keyword">import</span> <span class="token import"><span class="token namespace">com<span class="token punctuation">.</span>supermarket<span class="token punctuation">.</span>entity<span class="token punctuation">.</span></span><span class="token class-name">Goods</span></span><span class="token punctuation">;</span>
+
+<span class="token keyword">public</span> <span class="token keyword">interface</span> <span class="token class-name">IGoodsDao</span> <span class="token punctuation">&#123;</span>
+    <span class="token class-name">Goods</span> <span class="token function">findByGoodsId</span><span class="token punctuation">(</span><span class="token class-name">String</span> id<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">&#125;</span></code></pre>
+
+<h2 id="GoodsDao-实现接口"><a href="#GoodsDao-实现接口" class="headerlink" title="GoodsDao 实现接口"></a>GoodsDao 实现接口</h2><pre class="language-java" data-language="java"><code class="language-java"><span class="token keyword">package</span> <span class="token namespace">com<span class="token punctuation">.</span>supermarket<span class="token punctuation">.</span>dao</span><span class="token punctuation">;</span>
+
+<span class="token keyword">import</span> <span class="token import"><span class="token namespace">com<span class="token punctuation">.</span>supermarket<span class="token punctuation">.</span>store<span class="token punctuation">.</span></span><span class="token class-name">DataStore</span></span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token import"><span class="token namespace">com<span class="token punctuation">.</span>supermarket<span class="token punctuation">.</span>entity<span class="token punctuation">.</span></span><span class="token class-name">Goods</span></span><span class="token punctuation">;</span>
+
+<span class="token keyword">public</span> <span class="token keyword">class</span> <span class="token class-name">GoodsDao</span> <span class="token keyword">implements</span> <span class="token class-name">IGoodsDao</span> <span class="token punctuation">&#123;</span>
+    <span class="token annotation punctuation">@Override</span>
+    <span class="token keyword">public</span> <span class="token class-name">Goods</span> <span class="token function">findByGoodsId</span><span class="token punctuation">(</span><span class="token class-name">String</span> id<span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+        <span class="token keyword">return</span> <span class="token class-name">DataStore</span><span class="token punctuation">.</span><span class="token function">findByGoodsId</span><span class="token punctuation">(</span>id<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">&#125;</span>
+<span class="token punctuation">&#125;</span></code></pre>
+
+<h2 id="菜单类依赖接口"><a href="#菜单类依赖接口" class="headerlink" title="菜单类依赖接口"></a>菜单类依赖接口</h2><pre class="language-java" data-language="java"><code class="language-java"><span class="token keyword">public</span> <span class="token keyword">class</span> <span class="token class-name">AdminMenu</span> <span class="token keyword">extends</span> <span class="token class-name">BaseMenu</span> <span class="token punctuation">&#123;</span>
+    <span class="token keyword">private</span> <span class="token class-name">IGoodsDao</span> goodsDao <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">GoodsDao</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>   <span class="token comment">// 声明用接口，new 用实现类</span>
+    <span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span>
+<span class="token punctuation">&#125;</span>
+
+<span class="token keyword">protected</span> <span class="token keyword">void</span> <span class="token function">handleChoice</span><span class="token punctuation">(</span><span class="token keyword">int</span> choice<span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>choice <span class="token operator">==</span> <span class="token number">1</span><span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+        <span class="token class-name">String</span> id <span class="token operator">=</span> <span class="token function">readString</span><span class="token punctuation">(</span><span class="token string">"商品编号"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token class-name">Goods</span> goods <span class="token operator">=</span> goodsDao<span class="token punctuation">.</span><span class="token function">findByGoodsId</span><span class="token punctuation">(</span>id<span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token keyword">if</span> <span class="token punctuation">(</span>goods <span class="token operator">!=</span> <span class="token keyword">null</span><span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+            goods<span class="token punctuation">.</span><span class="token function">printInfo</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token punctuation">&#125;</span> <span class="token keyword">else</span> <span class="token punctuation">&#123;</span>
+            <span class="token class-name">System</span><span class="token punctuation">.</span>out<span class="token punctuation">.</span><span class="token function">println</span><span class="token punctuation">(</span><span class="token string">"未找到该商品"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token punctuation">&#125;</span>
+    <span class="token punctuation">&#125;</span>
+    <span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span>
+<span class="token punctuation">&#125;</span></code></pre>
+
+<h2 id="为什么声明成-IGoodsDao-而不是-GoodsDao"><a href="#为什么声明成-IGoodsDao-而不是-GoodsDao" class="headerlink" title="为什么声明成 IGoodsDao 而不是 GoodsDao"></a>为什么声明成 IGoodsDao 而不是 GoodsDao</h2><p>菜单只依赖「能按编号查商品」这件事，不依赖具体怎么查。以后把内存存储换成 MySQL 数据库，只要在装配的地方 new 一个新实现，<strong>菜单类一个字都不用改</strong>；如果写死 GoodsDao，换实现就得改菜单。</p>
+<p>这就是「面向接口编程」，也体现了<strong>依赖倒置原则</strong>：高层模块依赖抽象，不依赖具体实现。</p>
+<blockquote>
+<p>变量声明用接口、new 用实现类——这一行就是解耦的位置。</p>
+</blockquote>
+<h2 id="接口的成员默认修饰符"><a href="#接口的成员默认修饰符" class="headerlink" title="接口的成员默认修饰符"></a>接口的成员默认修饰符</h2><ul>
+<li>接口里的方法默认是 <code>public abstract</code>，可以不写这两个关键字；</li>
+<li>字段默认是 <code>public static final</code>，必须初始化；</li>
+<li>接口里可以写 <code>default</code> 方法（带方法体），实现类不重写也能用。作用是「在接口里加新方法时，不让所有实现类都编译失败」。</li>
+</ul>
+<pre class="language-java" data-language="java"><code class="language-java"><span class="token keyword">public</span> <span class="token keyword">interface</span> <span class="token class-name">IGoodsDao</span> <span class="token punctuation">&#123;</span>
+    <span class="token class-name">Goods</span> <span class="token function">findByGoodsId</span><span class="token punctuation">(</span><span class="token class-name">String</span> id<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">default</span> <span class="token keyword">boolean</span> <span class="token function">exists</span><span class="token punctuation">(</span><span class="token class-name">String</span> id<span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+        <span class="token keyword">return</span> <span class="token function">findByGoodsId</span><span class="token punctuation">(</span>id<span class="token punctuation">)</span> <span class="token operator">!=</span> <span class="token keyword">null</span><span class="token punctuation">;</span>
+    <span class="token punctuation">&#125;</span>
+<span class="token punctuation">&#125;</span></code></pre>
+
+<h2 id="常见错误"><a href="#常见错误" class="headerlink" title="常见错误"></a>常见错误</h2><p><code>cannot instantiate the type IGoodsDao</code>——接口不能被 new：</p>
+<pre class="language-java" data-language="java"><code class="language-java"><span class="token class-name">IGoodsDao</span> dao <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">IGoodsDao</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>   <span class="token comment">// ❌ 报错</span>
+<span class="token class-name">IGoodsDao</span> dao <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">GoodsDao</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>    <span class="token comment">// ✅</span></code></pre>
+
+<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><ul>
+<li>接口只写「要什么」，实现类写「怎么做」；</li>
+<li>声明用接口、实例化用实现类 &#x3D; 解耦；</li>
+<li>接口方法默认 public abstract，字段默认 public static final，可以有 default 方法。</li>
+</ul>
+
+    </div>
+
+    
+      <div class="article__tags">
+        <a href="/tags/Java/">Java</a><a href="/tags/%E6%8E%A5%E5%8F%A3/">接口</a>
+      </div>
+    
+
+    <footer class="article__foot">
+      <a class="article__nav" href="/2025/11/30/recon-port-fingerprint/">← 信息收集入门：端口探测与指纹识别</a>
+      <a class="article__nav article__nav--next" href="/2025/11/02/rce-lab-practice/">RCE 靶场复现：命令执行拿 flag 与蚁剑连接 →</a>
+    </footer>
+
+    
+<footer id="site-foot" class="site-foot" aria-label="页脚">
+  
+  <div class="site-foot__main">
+    <div class="site-foot__brand">
+      <p class="site-foot__name"><span class="brand__dot"></span>Candy_K1s2es Blog</p>
+      <p class="site-foot__tagline">写代码，也写点别的。</p>
+    </div>
+    <nav class="site-foot__col" aria-label="页脚导航">
+      <span class="site-foot__label">INDEX</span>
+      <div class="site-foot__links">
+        
+        <a class="site-foot__link" href="/posts/">全部文章</a>
+        
+        <a class="site-foot__link" href="/archives/">归档</a>
+        
+        <a class="site-foot__link" href="/categories/">分类</a>
+        
+        <a class="site-foot__link" href="/about/">关于</a>
+        
+      </div>
+    </nav>
+    <nav class="site-foot__col" aria-label="其他链接">
+      <span class="site-foot__label">ELSEWHERE</span>
+      <div class="site-foot__links">
+        <a class="site-foot__link" href="https://github.com/CandyK1s2es" target=&#34;_blank&#34; rel=&#34;noopener&#34;>GitHub <span class="site-foot__ext">↗</span></a>
+        <a class="site-foot__link" href="/atom.xml" type="application/atom+xml">RSS</a>
+      </div>
+    </nav>
+  </div>
+  
+  <div class="site-foot__base">
+    <span class="site-foot__copy">© 2026 Candy_K1s2es</span>
+    <span class="site-foot__made">Made with Hexo · 纸与墨</span>
+    <a class="site-foot__top" href="#top" data-top>回到顶部
+      <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+    </a>
+  </div>
+</footer>
+
+  </div>
+
+  <aside class="toc" id="toc" hidden>
+    <p class="toc__title">目录</p>
+    <ul class="toc__list" id="toc-list"></ul>
+  </aside>
+</article>
+
+  </main>
+
+  <button class="to-top" type="button" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+  </button>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>

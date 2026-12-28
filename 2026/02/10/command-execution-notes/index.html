@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>命令执行漏洞补充笔记：常见函数与利用思路 · Candy_K1s2es Blog</title>
+  <meta name="description" content="命令执行漏洞的常见危险函数（php system、exec、shell_exec、反引号等）、常用指令以及防御思路的自学整理。">
+  <meta name="author" content="Candy_K1s2es">
+  <meta name="theme-color" content="#FBF3DD">
+  <link rel="canonical" href="https://candyk1s2es.github.io/2026/02/10/command-execution-notes/">
+  <link rel="alternate" type="application/atom+xml" title="Candy_K1s2es Blog" href="/atom.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Candy_K1s2es Blog">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="命令执行漏洞补充笔记：常见函数与利用思路 · Candy_K1s2es Blog">
+  <meta property="og:description" content="命令执行漏洞的常见危险函数（php system、exec、shell_exec、反引号等）、常用指令以及防御思路的自学整理。">
+  <meta property="og:url" content="https://candyk1s2es.github.io/2026/02/10/command-execution-notes/">
+  <meta property="og:image" content="https://candyk1s2es.github.io/img/bg.webp">
+  <meta property="article:published_time" content="2026-02-10T08:19:00.000Z">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="命令执行漏洞补充笔记：常见函数与利用思路 · Candy_K1s2es Blog">
+  <meta name="twitter:description" content="命令执行漏洞的常见危险函数（php system、exec、shell_exec、反引号等）、常用指令以及防御思路的自学整理。">
+  <meta name="twitter:image" content="https://candyk1s2es.github.io/img/bg.webp">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="/favicon.ico">
+<meta name="generator" content="Hexo 8.1.2"></head>
+<body id="top" class="is-sub">
+  <div class="bg" aria-hidden="true">
+    <div class="bg__drift" id="bg-drift">
+      <picture>
+        
+        <img src="/img/bg-blur.webp" alt="" fetchpriority="high" decoding="async">
+      </picture>
+    </div>
+    <span class="bg__tint"></span>
+  </div>
+
+  <div class="cursor" id="cursor" aria-hidden="true">
+    <img class="cursor__arrow" src="/img/cursor-arrow.png" alt="">
+    <img class="cursor__sticker" src="/img/cursor-head.webp" alt="">
+  </div>
+
+  <div class="scroll-rail" id="scroll-rail" aria-hidden="true">
+    <span class="scroll-rail__bead" id="scroll-bead"></span>
+  </div>
+
+  <main class="stage">
+    
+<article class="article">
+  
+<a class="back-float back-float--article" href="/posts/" aria-label="返回上级" title="返回上级" data-back-history="true">
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M12 19l-7-7 7-7"/></svg>
+</a>
+
+  <div class="article__card">
+    
+<nav class="page-nav" aria-label="栏目导航">
+  
+    <a href="/posts/">全部文章</a>
+  
+    <a href="/archives/">归档</a>
+  
+    <a href="/categories/">分类</a>
+  
+    <a href="/about/">关于</a>
+  
+</nav>
+    <p class="eyebrow"><span class="eyebrow__dot"></span>NOTE</p>
+
+    <h1 class="article__title">命令执行漏洞补充笔记：常见函数与利用思路</h1>
+
+    <div class="article__meta">
+      <img class="article__avatar" src="/img/avatar-candy.webp" width="34" height="34" decoding="async" alt="">
+      <span>Candy_K1s2es</span>
+      <i>·</i>
+      <time datetime="2026-02-10T08:19:00.000Z">2026-02-10</time>
+      <i>·</i><a href="/categories/Web-%E5%AE%89%E5%85%A8/">Web 安全</a>
+      <i>·</i><span>网络安全 · 命令执行</span>
+      <i>·</i>
+      <span>2 分钟</span>
+    </div>
+
+    
+      <blockquote class="article__abstract">命令执行漏洞的常见危险函数（php system、exec、shell_exec、反引号等）、常用指令以及防御思路的自学整理。</blockquote>
+    
+
+    <div class="article__content post__content">
+      <p>这篇是课堂上没记完的补充笔记，把命令执行的常见入口和防御补全。</p>
+<h2 id="常见危险函数（PHP-为例）"><a href="#常见危险函数（PHP-为例）" class="headerlink" title="常见危险函数（PHP 为例）"></a>常见危险函数（PHP 为例）</h2><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>函数</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>system()</code></td>
+<td>执行外部命令并输出结果</td>
+</tr>
+<tr>
+<td><code>exec()</code></td>
+<td>执行命令，返回最后一行输出</td>
+</tr>
+<tr>
+<td><code>shell_exec()</code></td>
+<td>执行命令并返回完整输出</td>
+</tr>
+<tr>
+<td><code>passthru()</code></td>
+<td>执行命令并原样输出二进制数据</td>
+</tr>
+<tr>
+<td>反引号 <code>`cmd`</code></td>
+<td>等价于 <code>shell_exec</code></td>
+</tr>
+<tr>
+<td><code>popen()</code>、<code>proc_open()</code></td>
+<td>打开进程</td>
+</tr>
+</tbody></table></div>
+<p>例如：</p>
+<pre class="language-php" data-language="php"><code class="language-php"><span class="token keyword">echo</span> <span class="token function">shell_exec</span><span class="token punctuation">(</span><span class="token string double-quoted-string">"ls "</span> <span class="token operator">.</span> <span class="token variable">$_GET</span><span class="token punctuation">[</span><span class="token string single-quoted-string">'dir'</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre>
+
+<p>参数被拼进命令字符串，就能注入。</p>
+<h2 id="常见判断指令"><a href="#常见判断指令" class="headerlink" title="常见判断指令"></a>常见判断指令</h2><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>目的</th>
+<th>Linux</th>
+<th>Windows</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>看当前用户</td>
+<td><code>whoami</code></td>
+<td><code>whoami</code></td>
+</tr>
+<tr>
+<td>列目录</td>
+<td><code>ls</code></td>
+<td><code>dir</code></td>
+</tr>
+<tr>
+<td>读文件</td>
+<td><code>cat /etc/passwd</code></td>
+<td><code>type C:\Windows\win.ini</code></td>
+</tr>
+<tr>
+<td>看网络配置</td>
+<td><code>ifconfig</code> &#x2F; <code>ip addr</code></td>
+<td><code>ipconfig</code></td>
+</tr>
+<tr>
+<td>看系统版本</td>
+<td><code>uname -a</code></td>
+<td><code>ver</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="常见的拼接技巧"><a href="#常见的拼接技巧" class="headerlink" title="常见的拼接技巧"></a>常见的拼接技巧</h2><ul>
+<li><strong>分号</strong>：<code>127.0.0.1; whoami</code></li>
+<li><strong>管道</strong>：<code>127.0.0.1 | whoami</code></li>
+<li><strong>逻辑与</strong>：<code>127.0.0.1 &amp;&amp; whoami</code></li>
+<li><strong>命令替换</strong>：<code>$(whoami)</code> 或 <code>`whoami`</code></li>
+<li><strong>空格绕过</strong>：如果空格被过滤，可以用 <code>${IFS}</code> 替代，或 Tab。</li>
+<li><strong>URL 编码</strong>：把敏感字符编码后再传。</li>
+</ul>
+<h2 id="盲命令执行"><a href="#盲命令执行" class="headerlink" title="盲命令执行"></a>盲命令执行</h2><p>如果命令执行了但页面没有回显（盲打），可以用：</p>
+<ul>
+<li><strong>时间盲注</strong>：<code>127.0.0.1; sleep 5</code>——页面明显卡 5 秒说明命令执行了；</li>
+<li><strong>写文件</strong>：把结果写到可访问的目录，再访问那个文件读结果；</li>
+<li><strong>DNS 外带</strong>：让命令请求外部域名，在自己的日志里看结果（仅限合法靶场&#x2F;授权测试）。</li>
+</ul>
+<h2 id="防御思路"><a href="#防御思路" class="headerlink" title="防御思路"></a>防御思路</h2><ol>
+<li>尽量不要调用系统命令；必须调用时用参数数组形式，不拼接字符串；</li>
+<li>用白名单限制参数内容；</li>
+<li>严格校验和转义用户输入，不信任任何输入；</li>
+<li>降低 Web 进程的权限——就算被拿下，能做的事也有限。</li>
+</ol>
+<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><ul>
+<li>命令执行的核心是「输入拼进了命令串」；</li>
+<li>回显看不了就用时间盲注或写文件；</li>
+<li>防御优先考虑「不调用、参数化、白名单、降权限」。</li>
+</ul>
+
+    </div>
+
+    
+      <div class="article__tags">
+        <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/">网络安全</a><a href="/tags/%E5%91%BD%E4%BB%A4%E6%89%A7%E8%A1%8C/">命令执行</a>
+      </div>
+    
+
+    <footer class="article__foot">
+      <a class="article__nav" href="/2026/03/22/java-multithreading-oversell/">← Java 多线程：20 个线程抢 10 件库存的超卖复现</a>
+      <a class="article__nav article__nav--next" href="/2025/12/23/file-upload-bypass/">文件上传绕过笔记：改包、大小写与后缀截断 →</a>
+    </footer>
+
+    
+<footer id="site-foot" class="site-foot" aria-label="页脚">
+  
+  <div class="site-foot__main">
+    <div class="site-foot__brand">
+      <p class="site-foot__name"><span class="brand__dot"></span>Candy_K1s2es Blog</p>
+      <p class="site-foot__tagline">写代码，也写点别的。</p>
+    </div>
+    <nav class="site-foot__col" aria-label="页脚导航">
+      <span class="site-foot__label">INDEX</span>
+      <div class="site-foot__links">
+        
+        <a class="site-foot__link" href="/posts/">全部文章</a>
+        
+        <a class="site-foot__link" href="/archives/">归档</a>
+        
+        <a class="site-foot__link" href="/categories/">分类</a>
+        
+        <a class="site-foot__link" href="/about/">关于</a>
+        
+      </div>
+    </nav>
+    <nav class="site-foot__col" aria-label="其他链接">
+      <span class="site-foot__label">ELSEWHERE</span>
+      <div class="site-foot__links">
+        <a class="site-foot__link" href="https://github.com/CandyK1s2es" target=&#34;_blank&#34; rel=&#34;noopener&#34;>GitHub <span class="site-foot__ext">↗</span></a>
+        <a class="site-foot__link" href="/atom.xml" type="application/atom+xml">RSS</a>
+      </div>
+    </nav>
+  </div>
+  
+  <div class="site-foot__base">
+    <span class="site-foot__copy">© 2026 Candy_K1s2es</span>
+    <span class="site-foot__made">Made with Hexo · 纸与墨</span>
+    <a class="site-foot__top" href="#top" data-top>回到顶部
+      <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+    </a>
+  </div>
+</footer>
+
+  </div>
+
+  <aside class="toc" id="toc" hidden>
+    <p class="toc__title">目录</p>
+    <ul class="toc__list" id="toc-list"></ul>
+  </aside>
+</article>
+
+  </main>
+
+  <button class="to-top" type="button" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+  </button>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>

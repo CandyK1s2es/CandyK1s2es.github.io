@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Java 方法重载：一个名字多种参数 · Candy_K1s2es Blog</title>
+  <meta name="description" content="构造方法重载与普通方法重载：判断标准只有一条——方法名相同、参数列表不同。">
+  <meta name="author" content="Candy_K1s2es">
+  <meta name="theme-color" content="#FBF3DD">
+  <link rel="canonical" href="https://candyk1s2es.github.io/2026/12/06/java-method-overload/">
+  <link rel="alternate" type="application/atom+xml" title="Candy_K1s2es Blog" href="/atom.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Candy_K1s2es Blog">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Java 方法重载：一个名字多种参数 · Candy_K1s2es Blog">
+  <meta property="og:description" content="构造方法重载与普通方法重载：判断标准只有一条——方法名相同、参数列表不同。">
+  <meta property="og:url" content="https://candyk1s2es.github.io/2026/12/06/java-method-overload/">
+  <meta property="og:image" content="https://candyk1s2es.github.io/img/bg.webp">
+  <meta property="article:published_time" content="2026-12-06T03:19:00.000Z">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Java 方法重载：一个名字多种参数 · Candy_K1s2es Blog">
+  <meta name="twitter:description" content="构造方法重载与普通方法重载：判断标准只有一条——方法名相同、参数列表不同。">
+  <meta name="twitter:image" content="https://candyk1s2es.github.io/img/bg.webp">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="/favicon.ico">
+<meta name="generator" content="Hexo 8.1.2"></head>
+<body id="top" class="is-sub">
+  <div class="bg" aria-hidden="true">
+    <div class="bg__drift" id="bg-drift">
+      <picture>
+        
+        <img src="/img/bg-blur.webp" alt="" fetchpriority="high" decoding="async">
+      </picture>
+    </div>
+    <span class="bg__tint"></span>
+  </div>
+
+  <div class="cursor" id="cursor" aria-hidden="true">
+    <img class="cursor__arrow" src="/img/cursor-arrow.png" alt="">
+    <img class="cursor__sticker" src="/img/cursor-head.webp" alt="">
+  </div>
+
+  <div class="scroll-rail" id="scroll-rail" aria-hidden="true">
+    <span class="scroll-rail__bead" id="scroll-bead"></span>
+  </div>
+
+  <main class="stage">
+    
+<article class="article">
+  
+<a class="back-float back-float--article" href="/posts/" aria-label="返回上级" title="返回上级" data-back-history="true">
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M12 19l-7-7 7-7"/></svg>
+</a>
+
+  <div class="article__card">
+    
+<nav class="page-nav" aria-label="栏目导航">
+  
+    <a href="/posts/">全部文章</a>
+  
+    <a href="/archives/">归档</a>
+  
+    <a href="/categories/">分类</a>
+  
+    <a href="/about/">关于</a>
+  
+</nav>
+    <p class="eyebrow"><span class="eyebrow__dot"></span>NOTE</p>
+
+    <h1 class="article__title">Java 方法重载：一个名字多种参数</h1>
+
+    <div class="article__meta">
+      <img class="article__avatar" src="/img/avatar-candy.webp" width="34" height="34" decoding="async" alt="">
+      <span>Candy_K1s2es</span>
+      <i>·</i>
+      <time datetime="2026-12-06T03:19:00.000Z">2026-12-06</time>
+      <i>·</i><a href="/categories/Java-%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/">Java 面向对象</a>
+      <i>·</i><span>Java · 方法重载</span>
+      <i>·</i>
+      <span>4 分钟</span>
+    </div>
+
+    
+      <blockquote class="article__abstract">构造方法重载与普通方法重载：判断标准只有一条——方法名相同、参数列表不同。</blockquote>
+    
+
+    <div class="article__content post__content">
+      <p>在 <code>Order</code> 订单类里，录商品清单这件事有时是直接给一段文字，有时是给「商品名 + 数量」让程序拼——两种场景可以共用同一个方法名，这就是<strong>方法重载</strong>。</p>
+<h2 id="重载的-Order-类"><a href="#重载的-Order-类" class="headerlink" title="重载的 Order 类"></a>重载的 Order 类</h2><pre class="language-java" data-language="java"><code class="language-java"><span class="token keyword">package</span> <span class="token namespace">com<span class="token punctuation">.</span>supermarket<span class="token punctuation">.</span>entity</span><span class="token punctuation">;</span>
+
+<span class="token keyword">public</span> <span class="token keyword">class</span> <span class="token class-name">Order</span> <span class="token punctuation">&#123;</span>
+    <span class="token keyword">public</span> <span class="token class-name">String</span> orderId<span class="token punctuation">;</span>
+    <span class="token keyword">public</span> <span class="token class-name">String</span> username<span class="token punctuation">;</span>
+    <span class="token keyword">public</span> <span class="token class-name">String</span> goodsInfo<span class="token punctuation">;</span>
+    <span class="token keyword">public</span> <span class="token keyword">double</span> totalMoney<span class="token punctuation">;</span>
+
+    <span class="token keyword">public</span> <span class="token class-name">Order</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">&#123;</span><span class="token punctuation">&#125;</span>
+
+    <span class="token keyword">public</span> <span class="token class-name">Order</span><span class="token punctuation">(</span><span class="token class-name">String</span> orderId<span class="token punctuation">,</span> <span class="token class-name">String</span> username<span class="token punctuation">,</span> <span class="token class-name">String</span> goodsInfo<span class="token punctuation">,</span> <span class="token keyword">double</span> totalMoney<span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+        <span class="token keyword">this</span><span class="token punctuation">.</span>orderId <span class="token operator">=</span> orderId<span class="token punctuation">;</span>
+        <span class="token keyword">this</span><span class="token punctuation">.</span>username <span class="token operator">=</span> username<span class="token punctuation">;</span>
+        <span class="token keyword">this</span><span class="token punctuation">.</span>goodsInfo <span class="token operator">=</span> goodsInfo<span class="token punctuation">;</span>
+        <span class="token keyword">this</span><span class="token punctuation">.</span>totalMoney <span class="token operator">=</span> totalMoney<span class="token punctuation">;</span>
+    <span class="token punctuation">&#125;</span>
+
+    <span class="token comment">// 重载 1：直接给清单文字</span>
+    <span class="token keyword">public</span> <span class="token keyword">void</span> <span class="token class-name">GoodsInfo</span><span class="token punctuation">(</span><span class="token class-name">String</span> info<span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+        <span class="token keyword">this</span><span class="token punctuation">.</span>goodsInfo <span class="token operator">=</span> info<span class="token punctuation">;</span>
+    <span class="token punctuation">&#125;</span>
+
+    <span class="token comment">// 重载 2：给商品名和数量，自动拼接</span>
+    <span class="token keyword">public</span> <span class="token keyword">void</span> <span class="token class-name">GoodsInfo</span><span class="token punctuation">(</span><span class="token class-name">String</span> goodsName<span class="token punctuation">,</span> <span class="token keyword">int</span> count<span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+        <span class="token keyword">this</span><span class="token punctuation">.</span>goodsInfo <span class="token operator">=</span> goodsName <span class="token operator">+</span> <span class="token string">"x"</span> <span class="token operator">+</span> count<span class="token punctuation">;</span>
+    <span class="token punctuation">&#125;</span>
+
+    <span class="token comment">// 重载 1：只打印编号和金额</span>
+    <span class="token keyword">public</span> <span class="token keyword">void</span> <span class="token function">printOrder</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+        <span class="token class-name">System</span><span class="token punctuation">.</span>out<span class="token punctuation">.</span><span class="token function">println</span><span class="token punctuation">(</span><span class="token string">"订单编号："</span> <span class="token operator">+</span> orderId <span class="token operator">+</span> <span class="token string">"，订单金额："</span> <span class="token operator">+</span> totalMoney<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">&#125;</span>
+
+    <span class="token comment">// 重载 2：带前缀打印完整明细</span>
+    <span class="token keyword">public</span> <span class="token keyword">void</span> <span class="token function">printOrder</span><span class="token punctuation">(</span><span class="token class-name">String</span> prefix<span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+        <span class="token class-name">System</span><span class="token punctuation">.</span>out<span class="token punctuation">.</span><span class="token function">println</span><span class="token punctuation">(</span>prefix <span class="token operator">+</span> <span class="token string">"订单编号："</span> <span class="token operator">+</span> orderId<span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token class-name">System</span><span class="token punctuation">.</span>out<span class="token punctuation">.</span><span class="token function">println</span><span class="token punctuation">(</span>prefix <span class="token operator">+</span> <span class="token string">"顾客用户名："</span> <span class="token operator">+</span> username<span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token class-name">System</span><span class="token punctuation">.</span>out<span class="token punctuation">.</span><span class="token function">println</span><span class="token punctuation">(</span>prefix <span class="token operator">+</span> <span class="token string">"商品清单："</span> <span class="token operator">+</span> goodsInfo<span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token class-name">System</span><span class="token punctuation">.</span>out<span class="token punctuation">.</span><span class="token function">println</span><span class="token punctuation">(</span>prefix <span class="token operator">+</span> <span class="token string">"订单金额："</span> <span class="token operator">+</span> totalMoney<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">&#125;</span>
+<span class="token punctuation">&#125;</span></code></pre>
+
+<p>测试：</p>
+<pre class="language-java" data-language="java"><code class="language-java"><span class="token class-name">Order</span> order1 <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">Order</span><span class="token punctuation">(</span><span class="token string">"D001"</span><span class="token punctuation">,</span> <span class="token string">"xiaoming"</span><span class="token punctuation">,</span> <span class="token string">""</span><span class="token punctuation">,</span> <span class="token number">4.0</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token class-name"><span class="token namespace">order1<span class="token punctuation">.</span></span>GoodsInfo</span><span class="token punctuation">(</span><span class="token string">"农夫山泉"</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+order1<span class="token punctuation">.</span><span class="token function">printOrder</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+order1<span class="token punctuation">.</span><span class="token function">printOrder</span><span class="token punctuation">(</span><span class="token string">"【订单明细】"</span><span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre>
+
+<h2 id="判断标准：参数列表不同"><a href="#判断标准：参数列表不同" class="headerlink" title="判断标准：参数列表不同"></a>判断标准：参数列表不同</h2><p>编译器只看<strong>方法名 + 参数列表</strong>来挑方法。参数列表不同包括：</p>
+<ul>
+<li><strong>个数不同</strong>：<code>GoodsInfo(String)</code> 和 <code>GoodsInfo(String, int)</code>；</li>
+<li><strong>类型不同</strong>：<code>GoodsInfo(int)</code> 和 <code>GoodsInfo(String)</code>；</li>
+<li><strong>顺序不同</strong>（前提是类型不同）：<code>printOrder(String, int)</code> 和 <code>printOrder(int, String)</code>。</li>
+</ul>
+<h2 id="常见误区"><a href="#常见误区" class="headerlink" title="常见误区"></a>常见误区</h2><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>做法</th>
+<th>算重载吗</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>只改参数名：<code>foo(String name)</code> 改成 <code>foo(String goods)</code></td>
+<td>❌ 不算，是同一个方法</td>
+</tr>
+<tr>
+<td>只改返回值类型</td>
+<td>❌ 不算，编译报「已在类中定义」</td>
+</tr>
+<tr>
+<td>参数个数&#x2F;类型&#x2F;顺序不同</td>
+<td>✅ 算</td>
+</tr>
+</tbody></table></div>
+<p>只改返回值为什么不行？因为调用的时候编译器只看方法名和参数，不看返回值——两个方法除了返回值完全一样，编译器没法判断该调哪个。</p>
+<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><ul>
+<li>重载 &#x3D; 方法名相同 + 参数列表不同；</li>
+<li>返回值、参数名不参与判断；</li>
+<li>构造方法同样可以重载。</li>
+</ul>
+
+    </div>
+
+    
+      <div class="article__tags">
+        <a href="/tags/Java/">Java</a><a href="/tags/%E6%96%B9%E6%B3%95%E9%87%8D%E8%BD%BD/">方法重载</a>
+      </div>
+    
+
+    <footer class="article__foot">
+      <a class="article__nav" href="/2026/12/08/java-inheritance-abstract-menu/">← Java 继承与抽象类：用 BaseMenu 重构两个菜单</a>
+      <a class="article__nav article__nav--next" href="/2026/12/05/java-class-object-this/">Java 类与对象：从 Goods 类理解构造方法与 this →</a>
+    </footer>
+
+    
+<footer id="site-foot" class="site-foot" aria-label="页脚">
+  
+  <div class="site-foot__main">
+    <div class="site-foot__brand">
+      <p class="site-foot__name"><span class="brand__dot"></span>Candy_K1s2es Blog</p>
+      <p class="site-foot__tagline">写代码，也写点别的。</p>
+    </div>
+    <nav class="site-foot__col" aria-label="页脚导航">
+      <span class="site-foot__label">INDEX</span>
+      <div class="site-foot__links">
+        
+        <a class="site-foot__link" href="/posts/">全部文章</a>
+        
+        <a class="site-foot__link" href="/archives/">归档</a>
+        
+        <a class="site-foot__link" href="/categories/">分类</a>
+        
+        <a class="site-foot__link" href="/about/">关于</a>
+        
+      </div>
+    </nav>
+    <nav class="site-foot__col" aria-label="其他链接">
+      <span class="site-foot__label">ELSEWHERE</span>
+      <div class="site-foot__links">
+        <a class="site-foot__link" href="https://github.com/CandyK1s2es" target=&#34;_blank&#34; rel=&#34;noopener&#34;>GitHub <span class="site-foot__ext">↗</span></a>
+        <a class="site-foot__link" href="/atom.xml" type="application/atom+xml">RSS</a>
+      </div>
+    </nav>
+  </div>
+  
+  <div class="site-foot__base">
+    <span class="site-foot__copy">© 2026 Candy_K1s2es</span>
+    <span class="site-foot__made">Made with Hexo · 纸与墨</span>
+    <a class="site-foot__top" href="#top" data-top>回到顶部
+      <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+    </a>
+  </div>
+</footer>
+
+  </div>
+
+  <aside class="toc" id="toc" hidden>
+    <p class="toc__title">目录</p>
+    <ul class="toc__list" id="toc-list"></ul>
+  </aside>
+</article>
+
+  </main>
+
+  <button class="to-top" type="button" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+  </button>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>

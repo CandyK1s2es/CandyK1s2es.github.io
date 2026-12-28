@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Java 类与对象：从 Goods 类理解构造方法与 this · Candy_K1s2es Blog</title>
+  <meta name="description" content="定义 Goods 类、写无参和带参构造方法、用 this 区分同名变量，讲清 new 的时候到底发生了什么。">
+  <meta name="author" content="Candy_K1s2es">
+  <meta name="theme-color" content="#FBF3DD">
+  <link rel="canonical" href="https://candyk1s2es.github.io/2026/12/05/java-class-object-this/">
+  <link rel="alternate" type="application/atom+xml" title="Candy_K1s2es Blog" href="/atom.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Candy_K1s2es Blog">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Java 类与对象：从 Goods 类理解构造方法与 this · Candy_K1s2es Blog">
+  <meta property="og:description" content="定义 Goods 类、写无参和带参构造方法、用 this 区分同名变量，讲清 new 的时候到底发生了什么。">
+  <meta property="og:url" content="https://candyk1s2es.github.io/2026/12/05/java-class-object-this/">
+  <meta property="og:image" content="https://candyk1s2es.github.io/img/bg.webp">
+  <meta property="article:published_time" content="2026-12-05T04:27:00.000Z">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Java 类与对象：从 Goods 类理解构造方法与 this · Candy_K1s2es Blog">
+  <meta name="twitter:description" content="定义 Goods 类、写无参和带参构造方法、用 this 区分同名变量，讲清 new 的时候到底发生了什么。">
+  <meta name="twitter:image" content="https://candyk1s2es.github.io/img/bg.webp">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="/favicon.ico">
+<meta name="generator" content="Hexo 8.1.2"></head>
+<body id="top" class="is-sub">
+  <div class="bg" aria-hidden="true">
+    <div class="bg__drift" id="bg-drift">
+      <picture>
+        
+        <img src="/img/bg-blur.webp" alt="" fetchpriority="high" decoding="async">
+      </picture>
+    </div>
+    <span class="bg__tint"></span>
+  </div>
+
+  <div class="cursor" id="cursor" aria-hidden="true">
+    <img class="cursor__arrow" src="/img/cursor-arrow.png" alt="">
+    <img class="cursor__sticker" src="/img/cursor-head.webp" alt="">
+  </div>
+
+  <div class="scroll-rail" id="scroll-rail" aria-hidden="true">
+    <span class="scroll-rail__bead" id="scroll-bead"></span>
+  </div>
+
+  <main class="stage">
+    
+<article class="article">
+  
+<a class="back-float back-float--article" href="/posts/" aria-label="返回上级" title="返回上级" data-back-history="true">
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M12 19l-7-7 7-7"/></svg>
+</a>
+
+  <div class="article__card">
+    
+<nav class="page-nav" aria-label="栏目导航">
+  
+    <a href="/posts/">全部文章</a>
+  
+    <a href="/archives/">归档</a>
+  
+    <a href="/categories/">分类</a>
+  
+    <a href="/about/">关于</a>
+  
+</nav>
+    <p class="eyebrow"><span class="eyebrow__dot"></span>NOTE</p>
+
+    <h1 class="article__title">Java 类与对象：从 Goods 类理解构造方法与 this</h1>
+
+    <div class="article__meta">
+      <img class="article__avatar" src="/img/avatar-candy.webp" width="34" height="34" decoding="async" alt="">
+      <span>Candy_K1s2es</span>
+      <i>·</i>
+      <time datetime="2026-12-05T04:27:00.000Z">2026-12-05</time>
+      <i>·</i><a href="/categories/Java-%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/">Java 面向对象</a>
+      <i>·</i><span>Java · 类与对象</span>
+      <i>·</i>
+      <span>3 分钟</span>
+    </div>
+
+    
+      <blockquote class="article__abstract">定义 Goods 类、写无参和带参构造方法、用 this 区分同名变量，讲清 new 的时候到底发生了什么。</blockquote>
+    
+
+    <div class="article__content post__content">
+      <p>类是模板，对象是实例。<code>new</code> 的时候 JVM 才真正在内存里分出一块空间、给字段填上默认值，然后执行构造方法。</p>
+<h2 id="定义商品类-Goods"><a href="#定义商品类-Goods" class="headerlink" title="定义商品类 Goods"></a>定义商品类 Goods</h2><pre class="language-java" data-language="java"><code class="language-java"><span class="token keyword">package</span> <span class="token namespace">com<span class="token punctuation">.</span>supermarket<span class="token punctuation">.</span>entity</span><span class="token punctuation">;</span>
+
+<span class="token keyword">public</span> <span class="token keyword">class</span> <span class="token class-name">Goods</span> <span class="token punctuation">&#123;</span>
+    <span class="token keyword">public</span> <span class="token class-name">String</span> goodsId<span class="token punctuation">;</span>
+    <span class="token keyword">public</span> <span class="token class-name">String</span> goodsName<span class="token punctuation">;</span>
+    <span class="token keyword">public</span> <span class="token keyword">double</span> price<span class="token punctuation">;</span>
+    <span class="token keyword">public</span> <span class="token keyword">int</span> stock<span class="token punctuation">;</span>
+
+    <span class="token keyword">public</span> <span class="token class-name">Goods</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">&#123;</span><span class="token punctuation">&#125;</span>
+
+    <span class="token keyword">public</span> <span class="token class-name">Goods</span><span class="token punctuation">(</span><span class="token class-name">String</span> goodsId<span class="token punctuation">,</span> <span class="token class-name">String</span> goodsName<span class="token punctuation">,</span> <span class="token keyword">double</span> price<span class="token punctuation">,</span> <span class="token keyword">int</span> stock<span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+        <span class="token keyword">this</span><span class="token punctuation">.</span>goodsId <span class="token operator">=</span> goodsId<span class="token punctuation">;</span>
+        <span class="token keyword">this</span><span class="token punctuation">.</span>goodsName <span class="token operator">=</span> goodsName<span class="token punctuation">;</span>
+        <span class="token keyword">this</span><span class="token punctuation">.</span>price <span class="token operator">=</span> price<span class="token punctuation">;</span>
+        <span class="token keyword">this</span><span class="token punctuation">.</span>stock <span class="token operator">=</span> stock<span class="token punctuation">;</span>
+    <span class="token punctuation">&#125;</span>
+
+    <span class="token keyword">public</span> <span class="token keyword">void</span> <span class="token function">printInfo</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+        <span class="token class-name">System</span><span class="token punctuation">.</span>out<span class="token punctuation">.</span><span class="token function">println</span><span class="token punctuation">(</span><span class="token string">"商品编号："</span> <span class="token operator">+</span> goodsId<span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token class-name">System</span><span class="token punctuation">.</span>out<span class="token punctuation">.</span><span class="token function">println</span><span class="token punctuation">(</span><span class="token string">"商品名称："</span> <span class="token operator">+</span> goodsName<span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token class-name">System</span><span class="token punctuation">.</span>out<span class="token punctuation">.</span><span class="token function">println</span><span class="token punctuation">(</span><span class="token string">"商品价格："</span> <span class="token operator">+</span> price<span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token class-name">System</span><span class="token punctuation">.</span>out<span class="token punctuation">.</span><span class="token function">println</span><span class="token punctuation">(</span><span class="token string">"商品库存："</span> <span class="token operator">+</span> stock<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">&#125;</span>
+<span class="token punctuation">&#125;</span></code></pre>
+
+<p>测试类：</p>
+<pre class="language-java" data-language="java"><code class="language-java"><span class="token keyword">package</span> <span class="token namespace">com<span class="token punctuation">.</span>supermarket<span class="token punctuation">.</span>test</span><span class="token punctuation">;</span>
+
+<span class="token keyword">import</span> <span class="token import"><span class="token namespace">com<span class="token punctuation">.</span>supermarket<span class="token punctuation">.</span>entity<span class="token punctuation">.</span></span><span class="token class-name">Goods</span></span><span class="token punctuation">;</span>
+
+<span class="token keyword">public</span> <span class="token keyword">class</span> <span class="token class-name">GoodsTest</span> <span class="token punctuation">&#123;</span>
+    <span class="token keyword">public</span> <span class="token keyword">static</span> <span class="token keyword">void</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token class-name">String</span><span class="token punctuation">[</span><span class="token punctuation">]</span> args<span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+        <span class="token class-name">Goods</span> cola <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">Goods</span><span class="token punctuation">(</span><span class="token string">"G001"</span><span class="token punctuation">,</span> <span class="token string">"可口可乐"</span><span class="token punctuation">,</span> <span class="token number">3.0</span><span class="token punctuation">,</span> <span class="token number">100</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        cola<span class="token punctuation">.</span><span class="token function">printInfo</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">&#125;</span>
+<span class="token punctuation">&#125;</span></code></pre>
+
+<h2 id="三个必须弄懂的点"><a href="#三个必须弄懂的点" class="headerlink" title="三个必须弄懂的点"></a>三个必须弄懂的点</h2><h3 id="1-构造方法名必须和类名相同"><a href="#1-构造方法名必须和类名相同" class="headerlink" title="1. 构造方法名必须和类名相同"></a>1. 构造方法名必须和类名相同</h3><p>构造方法（构造器）在 <code>new</code> 的时候由系统自动调用，用来初始化字段。</p>
+<h3 id="2-this-不能省"><a href="#2-this-不能省" class="headerlink" title="2. this 不能省"></a>2. this 不能省</h3><p>参数名和成员变量同名时，方法体里的 <code>goodsId</code> 优先指参数，只有 <code>this.goodsId</code> 才指成员变量。</p>
+<pre class="language-java" data-language="java"><code class="language-java"><span class="token keyword">this</span><span class="token punctuation">.</span>goodsId <span class="token operator">=</span> goodsId<span class="token punctuation">;</span>   <span class="token comment">// ✅ 成员变量 = 参数</span>
+goodsId <span class="token operator">=</span> goodsId<span class="token punctuation">;</span>        <span class="token comment">// ❌ 参数 = 参数，成员变量还是 null</span></code></pre>
+
+<p>去掉 <code>this</code> 编译器<strong>不会报错</strong>，但打印出来编号是 <code>null</code>、单价是 <code>0.0</code>——这种「不报错但结果不对」的错最难找。</p>
+<h3 id="3-自动补的无参构造是有条件的"><a href="#3-自动补的无参构造是有条件的" class="headerlink" title="3. 自动补的无参构造是有条件的"></a>3. 自动补的无参构造是有条件的</h3><ul>
+<li>一个构造方法都没写时，编译器会自动补一个公共无参构造；</li>
+<li>一旦自己写了带参构造，自动补的那个就没有了。这时 <code>new Goods()</code> 会编译报错，必须自己补上 <code>public Goods() {}</code>。</li>
+</ul>
+<h2 id="思考题速答"><a href="#思考题速答" class="headerlink" title="思考题速答"></a>思考题速答</h2><ul>
+<li><strong>无参 vs 带参</strong>：无参构造 new 出来的字段全是默认值，适合先建空对象再逐个赋值；带参构造一步初始化到位。两者可以同时存在，靠参数列表区分。</li>
+<li><strong>为什么 new Goods() 报错</strong>：因为写了带参构造后，编译器不再自动补无参构造。</li>
+</ul>
+<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><ul>
+<li>类里写字段和方法，<code>new</code> 才得到对象；</li>
+<li>同名变量赋值必须写 <code>this.</code>；</li>
+<li>写了带参构造，记得手动补一个无参构造。</li>
+</ul>
+
+    </div>
+
+    
+      <div class="article__tags">
+        <a href="/tags/Java/">Java</a><a href="/tags/%E7%B1%BB%E4%B8%8E%E5%AF%B9%E8%B1%A1/">类与对象</a>
+      </div>
+    
+
+    <footer class="article__foot">
+      <a class="article__nav" href="/2026/12/06/java-method-overload/">← Java 方法重载：一个名字多种参数</a>
+      <a class="article__nav article__nav--next" href="/2026/11/30/markdown-advanced-syntax/">Markdown 进阶：代码、脚注、高亮与任务清单 →</a>
+    </footer>
+
+    
+<footer id="site-foot" class="site-foot" aria-label="页脚">
+  
+  <div class="site-foot__main">
+    <div class="site-foot__brand">
+      <p class="site-foot__name"><span class="brand__dot"></span>Candy_K1s2es Blog</p>
+      <p class="site-foot__tagline">写代码，也写点别的。</p>
+    </div>
+    <nav class="site-foot__col" aria-label="页脚导航">
+      <span class="site-foot__label">INDEX</span>
+      <div class="site-foot__links">
+        
+        <a class="site-foot__link" href="/posts/">全部文章</a>
+        
+        <a class="site-foot__link" href="/archives/">归档</a>
+        
+        <a class="site-foot__link" href="/categories/">分类</a>
+        
+        <a class="site-foot__link" href="/about/">关于</a>
+        
+      </div>
+    </nav>
+    <nav class="site-foot__col" aria-label="其他链接">
+      <span class="site-foot__label">ELSEWHERE</span>
+      <div class="site-foot__links">
+        <a class="site-foot__link" href="https://github.com/CandyK1s2es" target=&#34;_blank&#34; rel=&#34;noopener&#34;>GitHub <span class="site-foot__ext">↗</span></a>
+        <a class="site-foot__link" href="/atom.xml" type="application/atom+xml">RSS</a>
+      </div>
+    </nav>
+  </div>
+  
+  <div class="site-foot__base">
+    <span class="site-foot__copy">© 2026 Candy_K1s2es</span>
+    <span class="site-foot__made">Made with Hexo · 纸与墨</span>
+    <a class="site-foot__top" href="#top" data-top>回到顶部
+      <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+    </a>
+  </div>
+</footer>
+
+  </div>
+
+  <aside class="toc" id="toc" hidden>
+    <p class="toc__title">目录</p>
+    <ul class="toc__list" id="toc-list"></ul>
+  </aside>
+</article>
+
+  </main>
+
+  <button class="to-top" type="button" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+  </button>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>

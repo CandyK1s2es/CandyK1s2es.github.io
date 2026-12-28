@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>SQL 注入入门：数据库结构与注入类型判断 · Candy_K1s2es Blog</title>
+  <meta name="description" content="数据库的层级结构、SQL 注入是怎么发生的，以及数字型、字符型、搜索框三种注入点的判断方法。">
+  <meta name="author" content="Candy_K1s2es">
+  <meta name="theme-color" content="#FBF3DD">
+  <link rel="canonical" href="https://candyk1s2es.github.io/2026/10/17/sql-injection-basics/">
+  <link rel="alternate" type="application/atom+xml" title="Candy_K1s2es Blog" href="/atom.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Candy_K1s2es Blog">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="SQL 注入入门：数据库结构与注入类型判断 · Candy_K1s2es Blog">
+  <meta property="og:description" content="数据库的层级结构、SQL 注入是怎么发生的，以及数字型、字符型、搜索框三种注入点的判断方法。">
+  <meta property="og:url" content="https://candyk1s2es.github.io/2026/10/17/sql-injection-basics/">
+  <meta property="og:image" content="https://candyk1s2es.github.io/img/bg.webp">
+  <meta property="article:published_time" content="2026-10-17T13:49:00.000Z">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SQL 注入入门：数据库结构与注入类型判断 · Candy_K1s2es Blog">
+  <meta name="twitter:description" content="数据库的层级结构、SQL 注入是怎么发生的，以及数字型、字符型、搜索框三种注入点的判断方法。">
+  <meta name="twitter:image" content="https://candyk1s2es.github.io/img/bg.webp">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="/favicon.ico">
+<meta name="generator" content="Hexo 8.1.2"></head>
+<body id="top" class="is-sub">
+  <div class="bg" aria-hidden="true">
+    <div class="bg__drift" id="bg-drift">
+      <picture>
+        
+        <img src="/img/bg-blur.webp" alt="" fetchpriority="high" decoding="async">
+      </picture>
+    </div>
+    <span class="bg__tint"></span>
+  </div>
+
+  <div class="cursor" id="cursor" aria-hidden="true">
+    <img class="cursor__arrow" src="/img/cursor-arrow.png" alt="">
+    <img class="cursor__sticker" src="/img/cursor-head.webp" alt="">
+  </div>
+
+  <div class="scroll-rail" id="scroll-rail" aria-hidden="true">
+    <span class="scroll-rail__bead" id="scroll-bead"></span>
+  </div>
+
+  <main class="stage">
+    
+<article class="article">
+  
+<a class="back-float back-float--article" href="/posts/" aria-label="返回上级" title="返回上级" data-back-history="true">
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M12 19l-7-7 7-7"/></svg>
+</a>
+
+  <div class="article__card">
+    
+<nav class="page-nav" aria-label="栏目导航">
+  
+    <a href="/posts/">全部文章</a>
+  
+    <a href="/archives/">归档</a>
+  
+    <a href="/categories/">分类</a>
+  
+    <a href="/about/">关于</a>
+  
+</nav>
+    <p class="eyebrow"><span class="eyebrow__dot"></span>NOTE</p>
+
+    <h1 class="article__title">SQL 注入入门：数据库结构与注入类型判断</h1>
+
+    <div class="article__meta">
+      <img class="article__avatar" src="/img/avatar-candy.webp" width="34" height="34" decoding="async" alt="">
+      <span>Candy_K1s2es</span>
+      <i>·</i>
+      <time datetime="2026-10-17T13:49:00.000Z">2026-10-17</time>
+      <i>·</i><a href="/categories/Web-%E5%AE%89%E5%85%A8/">Web 安全</a>
+      <i>·</i><span>网络安全 · SQL注入</span>
+      <i>·</i>
+      <span>2 分钟</span>
+    </div>
+
+    
+      <blockquote class="article__abstract">数据库的层级结构、SQL 注入是怎么发生的，以及数字型、字符型、搜索框三种注入点的判断方法。</blockquote>
+    
+
+    <div class="article__content post__content">
+      <h2 id="先认识数据库的结构"><a href="#先认识数据库的结构" class="headerlink" title="先认识数据库的结构"></a>先认识数据库的结构</h2><p>常见关系型数据库：MySQL、SQL Server、Oracle。它们都按同一套层级组织数据：</p>
+<pre class="language-none"><code class="language-none">数据库 → 表 → 列（字段） → 数据</code></pre>
+
+<p>比如：数据库 <code>shop_db</code> → 表 <code>admin_cms</code> → 列 <code>id</code>、<code>username</code>、<code>password</code> → 一行行账号密码。</p>
+<h2 id="SQL-注入是什么"><a href="#SQL-注入是什么" class="headerlink" title="SQL 注入是什么"></a>SQL 注入是什么</h2><p>程序员把用户输入直接拼进了 SQL 语句：</p>
+<pre class="language-sql" data-language="sql"><code class="language-sql"><span class="token keyword">SELECT</span> <span class="token operator">*</span> <span class="token keyword">FROM</span> admin_cms <span class="token keyword">WHERE</span> id <span class="token operator">=</span> <span class="token number">1</span></code></pre>
+
+<p>如果输入不是数字而是一串精心构造的字符，最后拼出来的 SQL 就变了意思——<strong>用户输入被数据库当成了 SQL 代码执行</strong>，这就是 SQL 注入。</p>
+<h2 id="判断注入点类型"><a href="#判断注入点类型" class="headerlink" title="判断注入点类型"></a>判断注入点类型</h2><h3 id="数字型"><a href="#数字型" class="headerlink" title="数字型"></a>数字型</h3><pre class="language-sql" data-language="sql"><code class="language-sql">?id<span class="token operator">=</span><span class="token number">1</span> <span class="token operator">and</span> <span class="token number">1</span><span class="token operator">=</span><span class="token number">1</span>     <span class="token comment">-- 页面正常</span>
+?id<span class="token operator">=</span><span class="token number">1</span> <span class="token operator">and</span> <span class="token number">1</span><span class="token operator">=</span><span class="token number">2</span>     <span class="token comment">-- 页面异常/空白</span></code></pre>
+
+<h3 id="字符型"><a href="#字符型" class="headerlink" title="字符型"></a>字符型</h3><pre class="language-sql" data-language="sql"><code class="language-sql">?id<span class="token operator">=</span><span class="token number">1</span><span class="token string">' and '</span><span class="token number">1</span><span class="token string">'='</span><span class="token number">1</span>   <span class="token comment">-- 正常</span>
+?id<span class="token operator">=</span><span class="token number">1</span><span class="token string">' and '</span><span class="token number">1</span><span class="token string">'='</span><span class="token number">2</span>   <span class="token comment">-- 异常</span></code></pre>
+
+<h3 id="搜索框"><a href="#搜索框" class="headerlink" title="搜索框"></a>搜索框</h3><p>搜索栏的语句一般是模糊查询 <code>LIKE &#39;%关键词%&#39;</code>，注入点形如：</p>
+<pre class="language-sql" data-language="sql"><code class="language-sql"><span class="token operator">%</span><span class="token string">' and 1=1 and '</span><span class="token operator">%</span><span class="token string">'='</span></code></pre>
+
+<h3 id="判断的逻辑"><a href="#判断的逻辑" class="headerlink" title="判断的逻辑"></a>判断的逻辑</h3><p><code>and 1=1</code> 前后页面有差别，说明单引号把原来的 SQL 结构「打破」并让我们接上了自己的条件——存在注入点，而且能判断出是数字型还是字符型。</p>
+<h2 id="从「能注入」到「拿到数据」"><a href="#从「能注入」到「拿到数据」" class="headerlink" title="从「能注入」到「拿到数据」"></a>从「能注入」到「拿到数据」</h2><p>判断出注入点之后，接下来的套路是：</p>
+<ol>
+<li>让查询在登录框&#x2F;搜索栏条件下成立，看到原本看不到的内容（比如 <code>&#39; or 1=1 -- </code>）；</li>
+<li>用 <code>order by 列号</code> 判断查询结果有几列；</li>
+<li>用 <code>union select 1,2,3</code> 判断哪几列能回显到页面上；</li>
+<li>通过回显位查询数据库名、表名、列名，最后 dump 出数据。</li>
+</ol>
+<p>这些操作在后面的联合查询注入里细讲。</p>
+<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><ul>
+<li>数据库按「库 → 表 → 列 → 数据」分层；</li>
+<li>SQL 注入源于「把输入当代码执行」；</li>
+<li>数字型 <code>and 1=1</code>、字符型 <code>&#39; and &#39;1&#39;=&#39;1</code>、搜索框另算。</li>
+</ul>
+
+    </div>
+
+    
+      <div class="article__tags">
+        <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/">网络安全</a><a href="/tags/SQL%E6%B3%A8%E5%85%A5/">SQL注入</a>
+      </div>
+    
+
+    <footer class="article__foot">
+      <a class="article__nav" href="/2026/10/24/file-upload-lab-webshell/">← 文件上传靶场：一句话木马与蚁剑连接</a>
+      <a class="article__nav article__nav--next" href="/2026/10/15/python-string-methods/">Python 字符串常用方法：大小写、修剪、替换与拆分 →</a>
+    </footer>
+
+    
+<footer id="site-foot" class="site-foot" aria-label="页脚">
+  
+  <div class="site-foot__main">
+    <div class="site-foot__brand">
+      <p class="site-foot__name"><span class="brand__dot"></span>Candy_K1s2es Blog</p>
+      <p class="site-foot__tagline">写代码，也写点别的。</p>
+    </div>
+    <nav class="site-foot__col" aria-label="页脚导航">
+      <span class="site-foot__label">INDEX</span>
+      <div class="site-foot__links">
+        
+        <a class="site-foot__link" href="/posts/">全部文章</a>
+        
+        <a class="site-foot__link" href="/archives/">归档</a>
+        
+        <a class="site-foot__link" href="/categories/">分类</a>
+        
+        <a class="site-foot__link" href="/about/">关于</a>
+        
+      </div>
+    </nav>
+    <nav class="site-foot__col" aria-label="其他链接">
+      <span class="site-foot__label">ELSEWHERE</span>
+      <div class="site-foot__links">
+        <a class="site-foot__link" href="https://github.com/CandyK1s2es" target=&#34;_blank&#34; rel=&#34;noopener&#34;>GitHub <span class="site-foot__ext">↗</span></a>
+        <a class="site-foot__link" href="/atom.xml" type="application/atom+xml">RSS</a>
+      </div>
+    </nav>
+  </div>
+  
+  <div class="site-foot__base">
+    <span class="site-foot__copy">© 2026 Candy_K1s2es</span>
+    <span class="site-foot__made">Made with Hexo · 纸与墨</span>
+    <a class="site-foot__top" href="#top" data-top>回到顶部
+      <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+    </a>
+  </div>
+</footer>
+
+  </div>
+
+  <aside class="toc" id="toc" hidden>
+    <p class="toc__title">目录</p>
+    <ul class="toc__list" id="toc-list"></ul>
+  </aside>
+</article>
+
+  </main>
+
+  <button class="to-top" type="button" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+  </button>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Markdown 进阶：代码、脚注、高亮与任务清单 · Candy_K1s2es Blog</title>
+  <meta name="description" content="行内代码与代码块、脚注、文本高亮这些进阶写法，以及哪些是扩展语法、不同渲染器的兼容性。">
+  <meta name="author" content="Candy_K1s2es">
+  <meta name="theme-color" content="#FBF3DD">
+  <link rel="canonical" href="https://candyk1s2es.github.io/2026/11/30/markdown-advanced-syntax/">
+  <link rel="alternate" type="application/atom+xml" title="Candy_K1s2es Blog" href="/atom.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Candy_K1s2es Blog">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Markdown 进阶：代码、脚注、高亮与任务清单 · Candy_K1s2es Blog">
+  <meta property="og:description" content="行内代码与代码块、脚注、文本高亮这些进阶写法，以及哪些是扩展语法、不同渲染器的兼容性。">
+  <meta property="og:url" content="https://candyk1s2es.github.io/2026/11/30/markdown-advanced-syntax/">
+  <meta property="og:image" content="https://candyk1s2es.github.io/img/bg.webp">
+  <meta property="article:published_time" content="2026-11-30T09:42:00.000Z">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Markdown 进阶：代码、脚注、高亮与任务清单 · Candy_K1s2es Blog">
+  <meta name="twitter:description" content="行内代码与代码块、脚注、文本高亮这些进阶写法，以及哪些是扩展语法、不同渲染器的兼容性。">
+  <meta name="twitter:image" content="https://candyk1s2es.github.io/img/bg.webp">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="/favicon.ico">
+<meta name="generator" content="Hexo 8.1.2"></head>
+<body id="top" class="is-sub">
+  <div class="bg" aria-hidden="true">
+    <div class="bg__drift" id="bg-drift">
+      <picture>
+        
+        <img src="/img/bg-blur.webp" alt="" fetchpriority="high" decoding="async">
+      </picture>
+    </div>
+    <span class="bg__tint"></span>
+  </div>
+
+  <div class="cursor" id="cursor" aria-hidden="true">
+    <img class="cursor__arrow" src="/img/cursor-arrow.png" alt="">
+    <img class="cursor__sticker" src="/img/cursor-head.webp" alt="">
+  </div>
+
+  <div class="scroll-rail" id="scroll-rail" aria-hidden="true">
+    <span class="scroll-rail__bead" id="scroll-bead"></span>
+  </div>
+
+  <main class="stage">
+    
+<article class="article">
+  
+<a class="back-float back-float--article" href="/posts/" aria-label="返回上级" title="返回上级" data-back-history="true">
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M12 19l-7-7 7-7"/></svg>
+</a>
+
+  <div class="article__card">
+    
+<nav class="page-nav" aria-label="栏目导航">
+  
+    <a href="/posts/">全部文章</a>
+  
+    <a href="/archives/">归档</a>
+  
+    <a href="/categories/">分类</a>
+  
+    <a href="/about/">关于</a>
+  
+</nav>
+    <p class="eyebrow"><span class="eyebrow__dot"></span>NOTE</p>
+
+    <h1 class="article__title">Markdown 进阶：代码、脚注、高亮与任务清单</h1>
+
+    <div class="article__meta">
+      <img class="article__avatar" src="/img/avatar-candy.webp" width="34" height="34" decoding="async" alt="">
+      <span>Candy_K1s2es</span>
+      <i>·</i>
+      <time datetime="2026-11-30T09:42:00.000Z">2026-11-30</time>
+      <i>·</i><a href="/categories/%E5%B7%A5%E5%85%B7%E4%B8%8E%E5%86%99%E4%BD%9C/">工具与写作</a>
+      <i>·</i><span>Markdown · 写作</span>
+      <i>·</i>
+      <span>2 分钟</span>
+    </div>
+
+    
+      <blockquote class="article__abstract">行内代码与代码块、脚注、文本高亮这些进阶写法，以及哪些是扩展语法、不同渲染器的兼容性。</blockquote>
+    
+
+    <div class="article__content post__content">
+      <h2 id="行内代码"><a href="#行内代码" class="headerlink" title="行内代码"></a>行内代码</h2><p>用一对反引号包起来，常用来标记函数名、关键字、命令：</p>
+<pre class="language-markdown" data-language="markdown"><code class="language-markdown">行内代码 <span class="token code-snippet code keyword">`#include&lt;stdio.h>`</span> 标记</code></pre>
+
+<p>渲染效果：行内代码 <code>#include&lt;stdio.h&gt;</code> 标记。</p>
+<p>如果代码本身包含反引号，就用两个反引号来包：</p>
+<pre class="language-markdown" data-language="markdown"><code class="language-markdown">若本身代码包含单引号（反引号）则需要使用两个反引号：<span class="token code-snippet code keyword">`` `code` ``</span></code></pre>
+
+<p>注意两边都要有两个反引号，里面那对才是内容。</p>
+<h2 id="代码块"><a href="#代码块" class="headerlink" title="代码块"></a>代码块</h2><p>用三个反引号包裹多行代码，还可以在开头写上语言名高亮：</p>
+<pre class="language-markdown" data-language="markdown"><code class="language-markdown"><span class="token code"><span class="token punctuation">```</span><span class="token code-language">java</span>
+<span class="token code-block language-java"><span class="token keyword">public</span> <span class="token keyword">static</span> <span class="token keyword">void</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token class-name">String</span><span class="token punctuation">[</span><span class="token punctuation">]</span> args<span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+    <span class="token class-name">System</span><span class="token punctuation">.</span>out<span class="token punctuation">.</span><span class="token function">println</span><span class="token punctuation">(</span><span class="token string">"Hello"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">&#125;</span></span>
+<span class="token punctuation">```</span></span></code></pre>
+
+<pre class="language-java" data-language="java"><code class="language-java"><span class="token keyword">public</span> <span class="token keyword">static</span> <span class="token keyword">void</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token class-name">String</span><span class="token punctuation">[</span><span class="token punctuation">]</span> args<span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+    <span class="token class-name">System</span><span class="token punctuation">.</span>out<span class="token punctuation">.</span><span class="token function">println</span><span class="token punctuation">(</span><span class="token string">"Hello"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">&#125;</span></code></pre>
+
+<h2 id="脚注"><a href="#脚注" class="headerlink" title="脚注"></a>脚注</h2><p>部分渲染器支持在正文里用「方括号 + 脱字符」标记脚注，再在文末给出定义：</p>
+<pre class="language-markdown" data-language="markdown"><code class="language-markdown">正文内容[^footnote]
+
+<span class="token url-reference url"><span class="token punctuation">[</span><span class="token variable">^footnote</span><span class="token punctuation">]</span><span class="token punctuation">:</span> 脚注的具体说明。</span></code></pre>
+
+<p>效果取决于解析器：启用脚注扩展时，正文会出现上标数字，点击跳到文末的说明。</p>
+<p>不过<strong>本站目前用的 Hexo 渲染器没有开启脚注</strong>——写这篇文章实测时，<code>[^footnote]</code> 被当成了普通链接处理，生成了一个指向不存在的锚点。所以真要用脚注，得先在渲染器配置里打开对应选项，或者干脆用括号补充说明。</p>
+<h2 id="文本高亮"><a href="#文本高亮" class="headerlink" title="文本高亮"></a>文本高亮</h2><p>部分渲染器（如开启了 mark 扩展的 markdown-it）支持用双等号把文字“涂”成荧光笔：</p>
+<pre class="language-markdown" data-language="markdown"><code class="language-markdown">==文本高亮==</code></pre>
+
+<p>在支持的环境里会渲染成高亮底色的文字；<strong>本站渲染器没有开启这个扩展</strong>，写出来就是原样的 <code>==文本高亮==</code>。如果确实需要高亮，可以用行内 HTML 或加粗、引用块代替。</p>
+<h2 id="任务清单回顾"><a href="#任务清单回顾" class="headerlink" title="任务清单回顾"></a>任务清单回顾</h2><pre class="language-markdown" data-language="markdown"><code class="language-markdown"><span class="token list punctuation">-</span> [x] 整理本周学习笔记
+<span class="token list punctuation">-</span> [ ] 复习 JavaScript 闭包
+<span class="token list punctuation">-</span> [ ] 写项目周报</code></pre>
+
+<ul>
+<li><input checked="" disabled="" type="checkbox"> 整理本周学习笔记</li>
+<li><input disabled="" type="checkbox"> 复习 JavaScript 闭包</li>
+<li><input disabled="" type="checkbox"> 写项目周报</li>
+</ul>
+<h2 id="兼容性提醒"><a href="#兼容性提醒" class="headerlink" title="兼容性提醒"></a>兼容性提醒</h2><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>语法</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>行内代码、代码块</td>
+<td>标准语法，通用</td>
+</tr>
+<tr>
+<td>脚注</td>
+<td>多数平台支持</td>
+</tr>
+<tr>
+<td><code>==高亮==</code></td>
+<td>扩展语法，视平台而定</td>
+</tr>
+<tr>
+<td><code>&lt;u&gt;下划线&lt;/u&gt;</code></td>
+<td>HTML 标签，HTML 渲染器才生效</td>
+</tr>
+</tbody></table></div>
+<p>写完最好在目标平台预览一次。</p>
+<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><ul>
+<li>行内代码一个反引号，含反引号就用两个；</li>
+<li>代码块三反引号加语言名；</li>
+<li>脚注、高亮属于扩展语法，注意平台兼容性。</li>
+</ul>
+
+    </div>
+
+    
+      <div class="article__tags">
+        <a href="/tags/Markdown/">Markdown</a><a href="/tags/%E5%86%99%E4%BD%9C/">写作</a>
+      </div>
+    
+
+    <footer class="article__foot">
+      <a class="article__nav" href="/2026/12/05/java-class-object-this/">← Java 类与对象：从 Goods 类理解构造方法与 this</a>
+      <a class="article__nav article__nav--next" href="/2026/11/24/burp-price-tamper/">Burp Suite 抓包改价：支付金额逻辑漏洞复现 →</a>
+    </footer>
+
+    
+<footer id="site-foot" class="site-foot" aria-label="页脚">
+  
+  <div class="site-foot__main">
+    <div class="site-foot__brand">
+      <p class="site-foot__name"><span class="brand__dot"></span>Candy_K1s2es Blog</p>
+      <p class="site-foot__tagline">写代码，也写点别的。</p>
+    </div>
+    <nav class="site-foot__col" aria-label="页脚导航">
+      <span class="site-foot__label">INDEX</span>
+      <div class="site-foot__links">
+        
+        <a class="site-foot__link" href="/posts/">全部文章</a>
+        
+        <a class="site-foot__link" href="/archives/">归档</a>
+        
+        <a class="site-foot__link" href="/categories/">分类</a>
+        
+        <a class="site-foot__link" href="/about/">关于</a>
+        
+      </div>
+    </nav>
+    <nav class="site-foot__col" aria-label="其他链接">
+      <span class="site-foot__label">ELSEWHERE</span>
+      <div class="site-foot__links">
+        <a class="site-foot__link" href="https://github.com/CandyK1s2es" target=&#34;_blank&#34; rel=&#34;noopener&#34;>GitHub <span class="site-foot__ext">↗</span></a>
+        <a class="site-foot__link" href="/atom.xml" type="application/atom+xml">RSS</a>
+      </div>
+    </nav>
+  </div>
+  
+  <div class="site-foot__base">
+    <span class="site-foot__copy">© 2026 Candy_K1s2es</span>
+    <span class="site-foot__made">Made with Hexo · 纸与墨</span>
+    <a class="site-foot__top" href="#top" data-top>回到顶部
+      <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+    </a>
+  </div>
+</footer>
+
+  </div>
+
+  <aside class="toc" id="toc" hidden>
+    <p class="toc__title">目录</p>
+    <ul class="toc__list" id="toc-list"></ul>
+  </aside>
+</article>
+
+  </main>
+
+  <button class="to-top" type="button" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+  </button>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>

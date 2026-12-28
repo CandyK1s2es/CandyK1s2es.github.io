@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Burp Suite 抓包改价：支付金额逻辑漏洞复现 · Candy_K1s2es Blog</title>
+  <meta name="description" content="用 Burp Suite 的内嵌浏览器拦截结账请求，把订单金额改成任意数字再放行——典型的支付逻辑漏洞。">
+  <meta name="author" content="Candy_K1s2es">
+  <meta name="theme-color" content="#FBF3DD">
+  <link rel="canonical" href="https://candyk1s2es.github.io/2026/11/24/burp-price-tamper/">
+  <link rel="alternate" type="application/atom+xml" title="Candy_K1s2es Blog" href="/atom.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Candy_K1s2es Blog">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Burp Suite 抓包改价：支付金额逻辑漏洞复现 · Candy_K1s2es Blog">
+  <meta property="og:description" content="用 Burp Suite 的内嵌浏览器拦截结账请求，把订单金额改成任意数字再放行——典型的支付逻辑漏洞。">
+  <meta property="og:url" content="https://candyk1s2es.github.io/2026/11/24/burp-price-tamper/">
+  <meta property="og:image" content="https://candyk1s2es.github.io/img/bg.webp">
+  <meta property="article:published_time" content="2026-11-24T01:15:00.000Z">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Burp Suite 抓包改价：支付金额逻辑漏洞复现 · Candy_K1s2es Blog">
+  <meta name="twitter:description" content="用 Burp Suite 的内嵌浏览器拦截结账请求，把订单金额改成任意数字再放行——典型的支付逻辑漏洞。">
+  <meta name="twitter:image" content="https://candyk1s2es.github.io/img/bg.webp">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="/favicon.ico">
+<meta name="generator" content="Hexo 8.1.2"></head>
+<body id="top" class="is-sub">
+  <div class="bg" aria-hidden="true">
+    <div class="bg__drift" id="bg-drift">
+      <picture>
+        
+        <img src="/img/bg-blur.webp" alt="" fetchpriority="high" decoding="async">
+      </picture>
+    </div>
+    <span class="bg__tint"></span>
+  </div>
+
+  <div class="cursor" id="cursor" aria-hidden="true">
+    <img class="cursor__arrow" src="/img/cursor-arrow.png" alt="">
+    <img class="cursor__sticker" src="/img/cursor-head.webp" alt="">
+  </div>
+
+  <div class="scroll-rail" id="scroll-rail" aria-hidden="true">
+    <span class="scroll-rail__bead" id="scroll-bead"></span>
+  </div>
+
+  <main class="stage">
+    
+<article class="article">
+  
+<a class="back-float back-float--article" href="/posts/" aria-label="返回上级" title="返回上级" data-back-history="true">
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M12 19l-7-7 7-7"/></svg>
+</a>
+
+  <div class="article__card">
+    
+<nav class="page-nav" aria-label="栏目导航">
+  
+    <a href="/posts/">全部文章</a>
+  
+    <a href="/archives/">归档</a>
+  
+    <a href="/categories/">分类</a>
+  
+    <a href="/about/">关于</a>
+  
+</nav>
+    <p class="eyebrow"><span class="eyebrow__dot"></span>NOTE</p>
+
+    <h1 class="article__title">Burp Suite 抓包改价：支付金额逻辑漏洞复现</h1>
+
+    <div class="article__meta">
+      <img class="article__avatar" src="/img/avatar-candy.webp" width="34" height="34" decoding="async" alt="">
+      <span>Candy_K1s2es</span>
+      <i>·</i>
+      <time datetime="2026-11-24T01:15:00.000Z">2026-11-24</time>
+      <i>·</i><a href="/categories/%E6%B8%97%E9%80%8F%E6%B5%8B%E8%AF%95/">渗透测试</a>
+      <i>·</i><span>网络安全 · Burp · 逻辑漏洞</span>
+      <i>·</i>
+      <span>1 分钟</span>
+    </div>
+
+    
+      <blockquote class="article__abstract">用 Burp Suite 的内嵌浏览器拦截结账请求，把订单金额改成任意数字再放行——典型的支付逻辑漏洞。</blockquote>
+    
+
+    <div class="article__content post__content">
+      <p>「前端金额可以改」是最常见也最危险的业务逻辑漏洞之一。这篇记录一次在授权靶场里的支付改价复现。</p>
+<h2 id="工具准备"><a href="#工具准备" class="headerlink" title="工具准备"></a>工具准备</h2><p>Burp Suite 的 <strong>Proxy（代理）模块</strong>自带一个<strong>内嵌浏览器</strong>：</p>
+<ol>
+<li>打开 Burp → Proxy → Intercept（拦截）处于开启状态；</li>
+<li>打开内嵌浏览器，代理流量会自动经过 Burp。</li>
+</ol>
+<h2 id="复现步骤"><a href="#复现步骤" class="headerlink" title="复现步骤"></a>复现步骤</h2><ol>
+<li><strong>访问靶场商城</strong>：在内嵌浏览器里打开 <code>http://shop.example.com</code>；</li>
+<li><strong>加入购物车</strong>：挑一件商品（标价 6299 元）加入购物车；</li>
+<li><strong>去结账</strong>：进入结算页，填好收货信息；</li>
+<li><strong>开启拦截</strong>：在 Burp 里确认 Intercept 已经打开，点击「支付」；</li>
+<li><strong>查看请求包</strong>：请求被 Burp 拦住，Burp 的 Repeater&#x2F;Intercept 面板里能看到这条 HTTP 请求；</li>
+<li><strong>修改金额</strong>：请求体里找到 <code>price=6299</code>（或 <code>amount=6299</code>）的字段，改成想要的数字；</li>
+<li><strong>放行请求</strong>：点击 Forward 放行，观察返回；</li>
+<li>订单按修改后的金额成交——<strong>复现成功</strong>。</li>
+</ol>
+<h2 id="为什么能成功"><a href="#为什么能成功" class="headerlink" title="为什么能成功"></a>为什么能成功</h2><ul>
+<li>金额由前端传过来，<strong>后端直接信任了客户端传来的价格</strong>，没有在服务端重新计算；</li>
+<li>页面上的「不可修改」只是前端显示，HTTP 请求可以被任意工具改。</li>
+</ul>
+<h2 id="修复思路"><a href="#修复思路" class="headerlink" title="修复思路"></a>修复思路</h2><ol>
+<li><strong>服务端重新计价</strong>：只传商品 ID 和数量，价格在服务端按数据库查；</li>
+<li>校验订单金额与商品实际价格是否一致；</li>
+<li>支付接口签名、防重放。</li>
+</ol>
+<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><p>抓包改价的套路：<strong>拦截 → 找关键字段 → 改值 → 放行</strong>。</p>
+<p>前端展示不等于可信，凡是来自客户端的数据，服务端都要重新校验。</p>
+
+    </div>
+
+    
+      <div class="article__tags">
+        <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/">网络安全</a><a href="/tags/Burp/">Burp</a><a href="/tags/%E9%80%BB%E8%BE%91%E6%BC%8F%E6%B4%9E/">逻辑漏洞</a>
+      </div>
+    
+
+    <footer class="article__foot">
+      <a class="article__nav" href="/2026/11/30/markdown-advanced-syntax/">← Markdown 进阶：代码、脚注、高亮与任务清单</a>
+      <a class="article__nav article__nav--next" href="/2026/11/19/python-string-cheatsheet/">Python 字符串方法速查表 →</a>
+    </footer>
+
+    
+<footer id="site-foot" class="site-foot" aria-label="页脚">
+  
+  <div class="site-foot__main">
+    <div class="site-foot__brand">
+      <p class="site-foot__name"><span class="brand__dot"></span>Candy_K1s2es Blog</p>
+      <p class="site-foot__tagline">写代码，也写点别的。</p>
+    </div>
+    <nav class="site-foot__col" aria-label="页脚导航">
+      <span class="site-foot__label">INDEX</span>
+      <div class="site-foot__links">
+        
+        <a class="site-foot__link" href="/posts/">全部文章</a>
+        
+        <a class="site-foot__link" href="/archives/">归档</a>
+        
+        <a class="site-foot__link" href="/categories/">分类</a>
+        
+        <a class="site-foot__link" href="/about/">关于</a>
+        
+      </div>
+    </nav>
+    <nav class="site-foot__col" aria-label="其他链接">
+      <span class="site-foot__label">ELSEWHERE</span>
+      <div class="site-foot__links">
+        <a class="site-foot__link" href="https://github.com/CandyK1s2es" target=&#34;_blank&#34; rel=&#34;noopener&#34;>GitHub <span class="site-foot__ext">↗</span></a>
+        <a class="site-foot__link" href="/atom.xml" type="application/atom+xml">RSS</a>
+      </div>
+    </nav>
+  </div>
+  
+  <div class="site-foot__base">
+    <span class="site-foot__copy">© 2026 Candy_K1s2es</span>
+    <span class="site-foot__made">Made with Hexo · 纸与墨</span>
+    <a class="site-foot__top" href="#top" data-top>回到顶部
+      <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+    </a>
+  </div>
+</footer>
+
+  </div>
+
+  <aside class="toc" id="toc" hidden>
+    <p class="toc__title">目录</p>
+    <ul class="toc__list" id="toc-list"></ul>
+  </aside>
+</article>
+
+  </main>
+
+  <button class="to-top" type="button" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+  </button>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>

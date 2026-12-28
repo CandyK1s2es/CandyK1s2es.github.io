@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Java 泛型入门与 HashMap 的键 · Candy_K1s2es Blog</title>
+  <meta name="description" content="泛型把类型检查从运行期挪到编译期；用自定义对象当 HashMap 的键时，没重写 hashCode/equals 会发生什么。">
+  <meta name="author" content="Candy_K1s2es">
+  <meta name="theme-color" content="#FBF3DD">
+  <link rel="canonical" href="https://candyk1s2es.github.io/2026/05/04/java-generics-hashmap-key/">
+  <link rel="alternate" type="application/atom+xml" title="Candy_K1s2es Blog" href="/atom.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Candy_K1s2es Blog">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Java 泛型入门与 HashMap 的键 · Candy_K1s2es Blog">
+  <meta property="og:description" content="泛型把类型检查从运行期挪到编译期；用自定义对象当 HashMap 的键时，没重写 hashCode/equals 会发生什么。">
+  <meta property="og:url" content="https://candyk1s2es.github.io/2026/05/04/java-generics-hashmap-key/">
+  <meta property="og:image" content="https://candyk1s2es.github.io/img/bg.webp">
+  <meta property="article:published_time" content="2026-05-04T08:10:00.000Z">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Java 泛型入门与 HashMap 的键 · Candy_K1s2es Blog">
+  <meta name="twitter:description" content="泛型把类型检查从运行期挪到编译期；用自定义对象当 HashMap 的键时，没重写 hashCode/equals 会发生什么。">
+  <meta name="twitter:image" content="https://candyk1s2es.github.io/img/bg.webp">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="/favicon.ico">
+<meta name="generator" content="Hexo 8.1.2"></head>
+<body id="top" class="is-sub">
+  <div class="bg" aria-hidden="true">
+    <div class="bg__drift" id="bg-drift">
+      <picture>
+        
+        <img src="/img/bg-blur.webp" alt="" fetchpriority="high" decoding="async">
+      </picture>
+    </div>
+    <span class="bg__tint"></span>
+  </div>
+
+  <div class="cursor" id="cursor" aria-hidden="true">
+    <img class="cursor__arrow" src="/img/cursor-arrow.png" alt="">
+    <img class="cursor__sticker" src="/img/cursor-head.webp" alt="">
+  </div>
+
+  <div class="scroll-rail" id="scroll-rail" aria-hidden="true">
+    <span class="scroll-rail__bead" id="scroll-bead"></span>
+  </div>
+
+  <main class="stage">
+    
+<article class="article">
+  
+<a class="back-float back-float--article" href="/posts/" aria-label="返回上级" title="返回上级" data-back-history="true">
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M12 19l-7-7 7-7"/></svg>
+</a>
+
+  <div class="article__card">
+    
+<nav class="page-nav" aria-label="栏目导航">
+  
+    <a href="/posts/">全部文章</a>
+  
+    <a href="/archives/">归档</a>
+  
+    <a href="/categories/">分类</a>
+  
+    <a href="/about/">关于</a>
+  
+</nav>
+    <p class="eyebrow"><span class="eyebrow__dot"></span>NOTE</p>
+
+    <h1 class="article__title">Java 泛型入门与 HashMap 的键</h1>
+
+    <div class="article__meta">
+      <img class="article__avatar" src="/img/avatar-candy.webp" width="34" height="34" decoding="async" alt="">
+      <span>Candy_K1s2es</span>
+      <i>·</i>
+      <time datetime="2026-05-04T08:10:00.000Z">2026-05-04</time>
+      <i>·</i><a href="/categories/Java-%E8%BF%9B%E9%98%B6/">Java 进阶</a>
+      <i>·</i><span>Java · HashMap · 泛型</span>
+      <i>·</i>
+      <span>2 分钟</span>
+    </div>
+
+    
+      <blockquote class="article__abstract">泛型把类型检查从运行期挪到编译期；用自定义对象当 HashMap 的键时，没重写 hashCode/equals 会发生什么。</blockquote>
+    
+
+    <div class="article__content post__content">
+      <h2 id="泛型：把类型检查提前到编译期"><a href="#泛型：把类型检查提前到编译期" class="headerlink" title="泛型：把类型检查提前到编译期"></a>泛型：把类型检查提前到编译期</h2><pre class="language-java" data-language="java"><code class="language-java"><span class="token class-name">List</span><span class="token generics"><span class="token punctuation">&lt;</span><span class="token class-name">Goods</span><span class="token punctuation">></span></span> goodsList <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">ArrayList</span><span class="token generics"><span class="token punctuation">&lt;</span><span class="token punctuation">></span></span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+goodsList<span class="token punctuation">.</span><span class="token function">add</span><span class="token punctuation">(</span><span class="token keyword">new</span> <span class="token class-name">Goods</span><span class="token punctuation">(</span><span class="token string">"G001"</span><span class="token punctuation">,</span> <span class="token string">"可口可乐"</span><span class="token punctuation">,</span> <span class="token number">3.0</span><span class="token punctuation">,</span> <span class="token number">100</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token class-name">Map</span><span class="token generics"><span class="token punctuation">&lt;</span><span class="token class-name">String</span><span class="token punctuation">,</span> <span class="token class-name">User</span><span class="token punctuation">></span></span> userMap <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">HashMap</span><span class="token generics"><span class="token punctuation">&lt;</span><span class="token punctuation">></span></span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+userMap<span class="token punctuation">.</span><span class="token function">put</span><span class="token punctuation">(</span><span class="token string">"zhangsan"</span><span class="token punctuation">,</span> <span class="token keyword">new</span> <span class="token class-name">User</span><span class="token punctuation">(</span><span class="token string">"zhangsan"</span><span class="token punctuation">,</span> <span class="token string">"123456"</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre>
+
+<p>尖括号里的 <code>Goods</code>、<code>String, User</code> 就是泛型。不写泛型也能用，但取出来的是 <code>Object</code>，要强转，转错了到运行期才报 <code>ClassCastException</code>。</p>
+<p>写了泛型之后：</p>
+<pre class="language-java" data-language="java"><code class="language-java"><span class="token class-name">List</span><span class="token generics"><span class="token punctuation">&lt;</span><span class="token class-name">String</span><span class="token punctuation">></span></span> list <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">ArrayList</span><span class="token generics"><span class="token punctuation">&lt;</span><span class="token punctuation">></span></span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+list<span class="token punctuation">.</span><span class="token function">add</span><span class="token punctuation">(</span><span class="token string">"hello"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token comment">// list.add(123);   // 编译直接报错</span>
+<span class="token class-name">String</span> s <span class="token operator">=</span> list<span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">)</span><span class="token punctuation">;</span>   <span class="token comment">// 不用强转</span></code></pre>
+
+<h2 id="购物车-Map-的一个坑"><a href="#购物车-Map-的一个坑" class="headerlink" title="购物车 Map&lt;Goods, Integer&gt; 的一个坑"></a>购物车 Map&lt;Goods, Integer&gt; 的一个坑</h2><p>用 <code>HashMap</code> 当购物车，商品作键、数量作值：</p>
+<pre class="language-java" data-language="java"><code class="language-java"><span class="token class-name">Map</span><span class="token generics"><span class="token punctuation">&lt;</span><span class="token class-name">Goods</span><span class="token punctuation">,</span> <span class="token class-name">Integer</span><span class="token punctuation">></span></span> cart <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">HashMap</span><span class="token generics"><span class="token punctuation">&lt;</span><span class="token punctuation">></span></span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">int</span> old <span class="token operator">=</span> cart<span class="token punctuation">.</span><span class="token function">getOrDefault</span><span class="token punctuation">(</span>goods<span class="token punctuation">,</span> <span class="token number">0</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+cart<span class="token punctuation">.</span><span class="token function">put</span><span class="token punctuation">(</span>goods<span class="token punctuation">,</span> old <span class="token operator">+</span> num<span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre>
+
+<p>同一个商品对象加两次，会累加为 2。但如果 <code>new</code> 一个<strong>编号相同的新对象</strong>再放进去：</p>
+<pre class="language-java" data-language="java"><code class="language-java">menu<span class="token punctuation">.</span><span class="token function">addToCart</span><span class="token punctuation">(</span><span class="token keyword">new</span> <span class="token class-name">Goods</span><span class="token punctuation">(</span><span class="token string">"G001"</span><span class="token punctuation">,</span> <span class="token string">"可口可乐"</span><span class="token punctuation">,</span> <span class="token number">3.00</span><span class="token punctuation">,</span> <span class="token number">100</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre>
+
+<p>购物车里会<strong>多出一条</strong>记录，而不是累加到原来那条。</p>
+<p>原因：HashMap 认定「是不是同一个键」靠的是 <code>hashCode()</code> 和 <code>equals()</code>。<code>Goods</code> 没有重写这两个方法，用的就是 Object 的默认实现——<strong>比地址</strong>。两个新对象地址不同，自然被当成两个键。</p>
+<blockquote>
+<p>自定义对象当 Map 的键，必须重写 <code>hashCode</code> 和 <code>equals</code>，否则看起来一样也认不出来。</p>
+</blockquote>
+<h2 id="List-与-Map-的适用场景"><a href="#List-与-Map-的适用场景" class="headerlink" title="List 与 Map 的适用场景"></a>List 与 Map 的适用场景</h2><ul>
+<li><code>List</code>：适合有顺序、要遍历的场景（商品列表、订单列表）；</li>
+<li><code>Map</code>：适合按键快速取值（用户名找 User、商品找数量）。</li>
+</ul>
+<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><ul>
+<li>泛型把类型检查从运行期挪到编译期；</li>
+<li><code>getOrDefault(key, 0) + 1</code> 是 Map 计数的惯用写法；</li>
+<li>自定义对象当键要重写 <code>hashCode()</code> &#x2F; <code>equals()</code>。</li>
+</ul>
+
+    </div>
+
+    
+      <div class="article__tags">
+        <a href="/tags/Java/">Java</a><a href="/tags/HashMap/">HashMap</a><a href="/tags/%E6%B3%9B%E5%9E%8B/">泛型</a>
+      </div>
+    
+
+    <footer class="article__foot">
+      <a class="article__nav" href="/2026/05/17/sqlmap-practice/">← sqlmap 实战：从爆库到管理员密码（靶场笔记）</a>
+      <a class="article__nav article__nav--next" href="/2026/04/24/java-jdk-jvm-helloworld/">Java 起步：JDK、JRE、JVM 与第一个 HelloWorld →</a>
+    </footer>
+
+    
+<footer id="site-foot" class="site-foot" aria-label="页脚">
+  
+  <div class="site-foot__main">
+    <div class="site-foot__brand">
+      <p class="site-foot__name"><span class="brand__dot"></span>Candy_K1s2es Blog</p>
+      <p class="site-foot__tagline">写代码，也写点别的。</p>
+    </div>
+    <nav class="site-foot__col" aria-label="页脚导航">
+      <span class="site-foot__label">INDEX</span>
+      <div class="site-foot__links">
+        
+        <a class="site-foot__link" href="/posts/">全部文章</a>
+        
+        <a class="site-foot__link" href="/archives/">归档</a>
+        
+        <a class="site-foot__link" href="/categories/">分类</a>
+        
+        <a class="site-foot__link" href="/about/">关于</a>
+        
+      </div>
+    </nav>
+    <nav class="site-foot__col" aria-label="其他链接">
+      <span class="site-foot__label">ELSEWHERE</span>
+      <div class="site-foot__links">
+        <a class="site-foot__link" href="https://github.com/CandyK1s2es" target=&#34;_blank&#34; rel=&#34;noopener&#34;>GitHub <span class="site-foot__ext">↗</span></a>
+        <a class="site-foot__link" href="/atom.xml" type="application/atom+xml">RSS</a>
+      </div>
+    </nav>
+  </div>
+  
+  <div class="site-foot__base">
+    <span class="site-foot__copy">© 2026 Candy_K1s2es</span>
+    <span class="site-foot__made">Made with Hexo · 纸与墨</span>
+    <a class="site-foot__top" href="#top" data-top>回到顶部
+      <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+    </a>
+  </div>
+</footer>
+
+  </div>
+
+  <aside class="toc" id="toc" hidden>
+    <p class="toc__title">目录</p>
+    <ul class="toc__list" id="toc-list"></ul>
+  </aside>
+</article>
+
+  </main>
+
+  <button class="to-top" type="button" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+  </button>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Python 字符串常用方法：大小写、修剪、替换与拆分 · Candy_K1s2es Blog</title>
+  <meta name="description" content="upper、lower、strip、replace、split 的用法与返回值，以及用 + 拼接字符串时的类型限制。">
+  <meta name="author" content="Candy_K1s2es">
+  <meta name="theme-color" content="#FBF3DD">
+  <link rel="canonical" href="https://candyk1s2es.github.io/2026/10/15/python-string-methods/">
+  <link rel="alternate" type="application/atom+xml" title="Candy_K1s2es Blog" href="/atom.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Candy_K1s2es Blog">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Python 字符串常用方法：大小写、修剪、替换与拆分 · Candy_K1s2es Blog">
+  <meta property="og:description" content="upper、lower、strip、replace、split 的用法与返回值，以及用 + 拼接字符串时的类型限制。">
+  <meta property="og:url" content="https://candyk1s2es.github.io/2026/10/15/python-string-methods/">
+  <meta property="og:image" content="https://candyk1s2es.github.io/img/bg.webp">
+  <meta property="article:published_time" content="2026-10-15T15:12:00.000Z">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Python 字符串常用方法：大小写、修剪、替换与拆分 · Candy_K1s2es Blog">
+  <meta name="twitter:description" content="upper、lower、strip、replace、split 的用法与返回值，以及用 + 拼接字符串时的类型限制。">
+  <meta name="twitter:image" content="https://candyk1s2es.github.io/img/bg.webp">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="/favicon.ico">
+<meta name="generator" content="Hexo 8.1.2"></head>
+<body id="top" class="is-sub">
+  <div class="bg" aria-hidden="true">
+    <div class="bg__drift" id="bg-drift">
+      <picture>
+        
+        <img src="/img/bg-blur.webp" alt="" fetchpriority="high" decoding="async">
+      </picture>
+    </div>
+    <span class="bg__tint"></span>
+  </div>
+
+  <div class="cursor" id="cursor" aria-hidden="true">
+    <img class="cursor__arrow" src="/img/cursor-arrow.png" alt="">
+    <img class="cursor__sticker" src="/img/cursor-head.webp" alt="">
+  </div>
+
+  <div class="scroll-rail" id="scroll-rail" aria-hidden="true">
+    <span class="scroll-rail__bead" id="scroll-bead"></span>
+  </div>
+
+  <main class="stage">
+    
+<article class="article">
+  
+<a class="back-float back-float--article" href="/posts/" aria-label="返回上级" title="返回上级" data-back-history="true">
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M12 19l-7-7 7-7"/></svg>
+</a>
+
+  <div class="article__card">
+    
+<nav class="page-nav" aria-label="栏目导航">
+  
+    <a href="/posts/">全部文章</a>
+  
+    <a href="/archives/">归档</a>
+  
+    <a href="/categories/">分类</a>
+  
+    <a href="/about/">关于</a>
+  
+</nav>
+    <p class="eyebrow"><span class="eyebrow__dot"></span>NOTE</p>
+
+    <h1 class="article__title">Python 字符串常用方法：大小写、修剪、替换与拆分</h1>
+
+    <div class="article__meta">
+      <img class="article__avatar" src="/img/avatar-candy.webp" width="34" height="34" decoding="async" alt="">
+      <span>Candy_K1s2es</span>
+      <i>·</i>
+      <time datetime="2026-10-15T15:12:00.000Z">2026-10-15</time>
+      <i>·</i><a href="/categories/Python-%E5%AD%97%E7%AC%A6%E4%B8%B2/">Python 字符串</a>
+      <i>·</i><span>字符串 · Python</span>
+      <i>·</i>
+      <span>3 分钟</span>
+    </div>
+
+    
+      <blockquote class="article__abstract">upper、lower、strip、replace、split 的用法与返回值，以及用 + 拼接字符串时的类型限制。</blockquote>
+    
+
+    <div class="article__content post__content">
+      <p>字符串自带的「方法」非常多，这一篇先看最常用的五个。</p>
+<h2 id="upper-lower：大小写"><a href="#upper-lower：大小写" class="headerlink" title="upper &#x2F; lower：大小写"></a>upper &#x2F; lower：大小写</h2><pre class="language-python" data-language="python"><code class="language-python">a <span class="token operator">=</span> <span class="token string">"  Hello World!"</span>
+<span class="token keyword">print</span><span class="token punctuation">(</span>a<span class="token punctuation">.</span>upper<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>   <span class="token comment"># "  HELLO WORLD!"</span>
+<span class="token keyword">print</span><span class="token punctuation">(</span>a<span class="token punctuation">.</span>lower<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>   <span class="token comment"># "  hello world!"</span></code></pre>
+
+<p>它们<strong>返回一个新字符串</strong>，原字符串不变（字符串是不可变的）。</p>
+<h2 id="strip：去掉首尾空白"><a href="#strip：去掉首尾空白" class="headerlink" title="strip：去掉首尾空白"></a>strip：去掉首尾空白</h2><pre class="language-python" data-language="python"><code class="language-python"><span class="token keyword">print</span><span class="token punctuation">(</span>a<span class="token punctuation">.</span>strip<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>   <span class="token comment"># "Hello World!"</span></code></pre>
+
+<p><code>strip()</code> 去掉开头和结尾的空格、换行、Tab；中间的空格不受影响。只想处理一边可以用 <code>lstrip()</code> 或 <code>rstrip()</code>。</p>
+<h2 id="replace：替换"><a href="#replace：替换" class="headerlink" title="replace：替换"></a>replace：替换</h2><pre class="language-python" data-language="python"><code class="language-python">a <span class="token operator">=</span> <span class="token string">"  Hello World!"</span>
+<span class="token keyword">print</span><span class="token punctuation">(</span>a<span class="token punctuation">.</span>replace<span class="token punctuation">(</span><span class="token string">"H"</span><span class="token punctuation">,</span> <span class="token string">"J"</span><span class="token punctuation">)</span><span class="token punctuation">)</span>   <span class="token comment"># "  Jello World!"</span></code></pre>
+
+<p>格式是 <code>replace(旧内容, 新内容)</code>，会把所有匹配到的部分都换掉。</p>
+<h2 id="split：按分隔符拆成列表"><a href="#split：按分隔符拆成列表" class="headerlink" title="split：按分隔符拆成列表"></a>split：按分隔符拆成列表</h2><pre class="language-python" data-language="python"><code class="language-python"><span class="token keyword">print</span><span class="token punctuation">(</span>a<span class="token punctuation">.</span>split<span class="token punctuation">(</span><span class="token string">" "</span><span class="token punctuation">)</span><span class="token punctuation">)</span>   <span class="token comment"># ['', '', 'Hello', 'World!']</span></code></pre>
+
+<p><code>split(分隔符)</code> 找到分隔符就把字符串切开，返回一个列表。开头有空格、中间只有一个空格，所以结果里会出现空字符串——这正好说明了「分隔符写什么」很重要。</p>
+<pre class="language-python" data-language="python"><code class="language-python"><span class="token keyword">print</span><span class="token punctuation">(</span><span class="token string">"apple,banana,cherry"</span><span class="token punctuation">.</span>split<span class="token punctuation">(</span><span class="token string">","</span><span class="token punctuation">)</span><span class="token punctuation">)</span>   <span class="token comment"># ['apple', 'banana', 'cherry']</span></code></pre>
+
+<h2 id="字符串拼接：-与类型限制"><a href="#字符串拼接：-与类型限制" class="headerlink" title="字符串拼接：+ 与类型限制"></a>字符串拼接：+ 与类型限制</h2><pre class="language-python" data-language="python"><code class="language-python">a <span class="token operator">=</span> <span class="token string">"Hello"</span>
+b <span class="token operator">=</span> <span class="token string">"World"</span>
+<span class="token keyword">print</span><span class="token punctuation">(</span>a <span class="token operator">+</span> b<span class="token punctuation">)</span>         <span class="token comment"># HelloWorld</span>
+<span class="token keyword">print</span><span class="token punctuation">(</span>a <span class="token operator">+</span> <span class="token string">" "</span> <span class="token operator">+</span> b<span class="token punctuation">)</span>   <span class="token comment"># Hello World</span></code></pre>
+
+<p>用 <code>+</code> 可以把两个字符串接起来，但两侧必须都是字符串：</p>
+<pre class="language-python" data-language="python"><code class="language-python">age <span class="token operator">=</span> <span class="token number">36</span>
+<span class="token comment"># txt = "My name is John, I am " + age   # 报错，age 是数字</span>
+txt <span class="token operator">=</span> <span class="token string-interpolation"><span class="token string">f"My name is John, I am </span><span class="token interpolation"><span class="token punctuation">&#123;</span>age<span class="token punctuation">&#125;</span></span><span class="token string">"</span></span>     <span class="token comment"># f-string 可以</span></code></pre>
+
+<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>作用</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>upper()</code></td>
+<td>转大写</td>
+<td><code>&quot;hi&quot;.upper()</code> → <code>&quot;HI&quot;</code></td>
+</tr>
+<tr>
+<td><code>lower()</code></td>
+<td>转小写</td>
+<td><code>&quot;HI&quot;.lower()</code> → <code>&quot;hi&quot;</code></td>
+</tr>
+<tr>
+<td><code>strip()</code></td>
+<td>去首尾空白</td>
+<td><code>&quot;  hi  &quot;.strip()</code> → <code>&quot;hi&quot;</code></td>
+</tr>
+<tr>
+<td><code>replace(a,b)</code></td>
+<td>替换</td>
+<td><code>&quot;hi&quot;.replace(&quot;i&quot;,&quot;o&quot;)</code> → <code>&quot;ho&quot;</code></td>
+</tr>
+<tr>
+<td><code>split(s)</code></td>
+<td>按分隔符拆分</td>
+<td><code>&quot;a,b&quot;.split(&quot;,&quot;)</code> → <code>[&#39;a&#39;,&#39;b&#39;]</code></td>
+</tr>
+</tbody></table></div>
+
+    </div>
+
+    
+      <div class="article__tags">
+        <a href="/tags/%E5%AD%97%E7%AC%A6%E4%B8%B2/">字符串</a><a href="/tags/Python/">Python</a>
+      </div>
+    
+
+    <footer class="article__foot">
+      <a class="article__nav" href="/2026/10/17/sql-injection-basics/">← SQL 注入入门：数据库结构与注入类型判断</a>
+      <a class="article__nav article__nav--next" href="/2026/10/13/file-upload-vuln-basics/">文件上传漏洞基础：原理、危害与防护 →</a>
+    </footer>
+
+    
+<footer id="site-foot" class="site-foot" aria-label="页脚">
+  
+  <div class="site-foot__main">
+    <div class="site-foot__brand">
+      <p class="site-foot__name"><span class="brand__dot"></span>Candy_K1s2es Blog</p>
+      <p class="site-foot__tagline">写代码，也写点别的。</p>
+    </div>
+    <nav class="site-foot__col" aria-label="页脚导航">
+      <span class="site-foot__label">INDEX</span>
+      <div class="site-foot__links">
+        
+        <a class="site-foot__link" href="/posts/">全部文章</a>
+        
+        <a class="site-foot__link" href="/archives/">归档</a>
+        
+        <a class="site-foot__link" href="/categories/">分类</a>
+        
+        <a class="site-foot__link" href="/about/">关于</a>
+        
+      </div>
+    </nav>
+    <nav class="site-foot__col" aria-label="其他链接">
+      <span class="site-foot__label">ELSEWHERE</span>
+      <div class="site-foot__links">
+        <a class="site-foot__link" href="https://github.com/CandyK1s2es" target=&#34;_blank&#34; rel=&#34;noopener&#34;>GitHub <span class="site-foot__ext">↗</span></a>
+        <a class="site-foot__link" href="/atom.xml" type="application/atom+xml">RSS</a>
+      </div>
+    </nav>
+  </div>
+  
+  <div class="site-foot__base">
+    <span class="site-foot__copy">© 2026 Candy_K1s2es</span>
+    <span class="site-foot__made">Made with Hexo · 纸与墨</span>
+    <a class="site-foot__top" href="#top" data-top>回到顶部
+      <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+    </a>
+  </div>
+</footer>
+
+  </div>
+
+  <aside class="toc" id="toc" hidden>
+    <p class="toc__title">目录</p>
+    <ul class="toc__list" id="toc-list"></ul>
+  </aside>
+</article>
+
+  </main>
+
+  <button class="to-top" type="button" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+  </button>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>

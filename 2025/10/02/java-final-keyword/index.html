@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Java final 关键字：常量、不可变引用与 final 类 · Candy_K1s2es Blog</title>
+  <meta name="description" content="final 修饰变量、方法、类分别是什么效果；final 锁的是引用不是内容；为什么 DataStore 要配 private 构造加 final。">
+  <meta name="author" content="Candy_K1s2es">
+  <meta name="theme-color" content="#FBF3DD">
+  <link rel="canonical" href="https://candyk1s2es.github.io/2025/10/02/java-final-keyword/">
+  <link rel="alternate" type="application/atom+xml" title="Candy_K1s2es Blog" href="/atom.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Candy_K1s2es Blog">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Java final 关键字：常量、不可变引用与 final 类 · Candy_K1s2es Blog">
+  <meta property="og:description" content="final 修饰变量、方法、类分别是什么效果；final 锁的是引用不是内容；为什么 DataStore 要配 private 构造加 final。">
+  <meta property="og:url" content="https://candyk1s2es.github.io/2025/10/02/java-final-keyword/">
+  <meta property="og:image" content="https://candyk1s2es.github.io/img/bg.webp">
+  <meta property="article:published_time" content="2025-10-02T11:42:00.000Z">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Java final 关键字：常量、不可变引用与 final 类 · Candy_K1s2es Blog">
+  <meta name="twitter:description" content="final 修饰变量、方法、类分别是什么效果；final 锁的是引用不是内容；为什么 DataStore 要配 private 构造加 final。">
+  <meta name="twitter:image" content="https://candyk1s2es.github.io/img/bg.webp">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="/favicon.ico">
+<meta name="generator" content="Hexo 8.1.2"></head>
+<body id="top" class="is-sub">
+  <div class="bg" aria-hidden="true">
+    <div class="bg__drift" id="bg-drift">
+      <picture>
+        
+        <img src="/img/bg-blur.webp" alt="" fetchpriority="high" decoding="async">
+      </picture>
+    </div>
+    <span class="bg__tint"></span>
+  </div>
+
+  <div class="cursor" id="cursor" aria-hidden="true">
+    <img class="cursor__arrow" src="/img/cursor-arrow.png" alt="">
+    <img class="cursor__sticker" src="/img/cursor-head.webp" alt="">
+  </div>
+
+  <div class="scroll-rail" id="scroll-rail" aria-hidden="true">
+    <span class="scroll-rail__bead" id="scroll-bead"></span>
+  </div>
+
+  <main class="stage">
+    
+<article class="article">
+  
+<a class="back-float back-float--article" href="/posts/" aria-label="返回上级" title="返回上级" data-back-history="true">
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M12 19l-7-7 7-7"/></svg>
+</a>
+
+  <div class="article__card">
+    
+<nav class="page-nav" aria-label="栏目导航">
+  
+    <a href="/posts/">全部文章</a>
+  
+    <a href="/archives/">归档</a>
+  
+    <a href="/categories/">分类</a>
+  
+    <a href="/about/">关于</a>
+  
+</nav>
+    <p class="eyebrow"><span class="eyebrow__dot"></span>NOTE</p>
+
+    <h1 class="article__title">Java final 关键字：常量、不可变引用与 final 类</h1>
+
+    <div class="article__meta">
+      <img class="article__avatar" src="/img/avatar-candy.webp" width="34" height="34" decoding="async" alt="">
+      <span>Candy_K1s2es</span>
+      <i>·</i>
+      <time datetime="2025-10-02T11:42:00.000Z">2025-10-02</time>
+      <i>·</i><a href="/categories/Java-%E5%9F%BA%E7%A1%80/">Java 基础</a>
+      <i>·</i><span>Java · final</span>
+      <i>·</i>
+      <span>2 分钟</span>
+    </div>
+
+    
+      <blockquote class="article__abstract">final 修饰变量、方法、类分别是什么效果；final 锁的是引用不是内容；为什么 DataStore 要配 private 构造加 final。</blockquote>
+    
+
+    <div class="article__content post__content">
+      <p><code>final</code> 是「最终」的意思，放在不同位置效果不同。</p>
+<h2 id="1-final-修饰变量：常量"><a href="#1-final-修饰变量：常量" class="headerlink" title="1. final 修饰变量：常量"></a>1. final 修饰变量：常量</h2><pre class="language-java" data-language="java"><code class="language-java"><span class="token keyword">public</span> <span class="token keyword">class</span> <span class="token class-name">MainMenu</span> <span class="token punctuation">&#123;</span>
+    <span class="token keyword">public</span> <span class="token keyword">static</span> <span class="token keyword">final</span> <span class="token class-name">String</span> <span class="token constant">ADMIN_USER</span> <span class="token operator">=</span> <span class="token string">"admin"</span><span class="token punctuation">;</span>
+    <span class="token keyword">public</span> <span class="token keyword">static</span> <span class="token keyword">final</span> <span class="token class-name">String</span> <span class="token constant">ADMIN_PASS</span> <span class="token operator">=</span> <span class="token string">"admin123"</span><span class="token punctuation">;</span>
+<span class="token punctuation">&#125;</span></code></pre>
+
+<ul>
+<li>基本类型：值一旦赋值就不能再改；</li>
+<li>引用类型：<strong>锁的是引用</strong>——这个变量不能再指向别的对象，但对象内部的属性照样能改。</li>
+</ul>
+<pre class="language-java" data-language="java"><code class="language-java"><span class="token keyword">public</span> <span class="token keyword">static</span> <span class="token keyword">final</span> <span class="token class-name">List</span><span class="token generics"><span class="token punctuation">&lt;</span><span class="token class-name">String</span><span class="token punctuation">></span></span> <span class="token class-name">L</span> <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">ArrayList</span><span class="token generics"><span class="token punctuation">&lt;</span><span class="token punctuation">></span></span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token class-name">L</span><span class="token punctuation">.</span><span class="token function">add</span><span class="token punctuation">(</span><span class="token string">"a"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>        <span class="token comment">// ✅ 可以，改的是对象内容</span>
+<span class="token comment">// L = new ArrayList&lt;>();   // ❌ 报错：无法为最终变量赋值</span></code></pre>
+
+<p>想让对象内容也不可变，得把它设计成不可变类（字段全 final、不提供 setter）。</p>
+<h2 id="2-final-修饰方法：不能被子类重写"><a href="#2-final-修饰方法：不能被子类重写" class="headerlink" title="2. final 修饰方法：不能被子类重写"></a>2. final 修饰方法：不能被子类重写</h2><pre class="language-java" data-language="java"><code class="language-java"><span class="token keyword">public</span> <span class="token keyword">final</span> <span class="token keyword">void</span> <span class="token function">printInfo</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">&#123;</span> <span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span> <span class="token punctuation">&#125;</span></code></pre>
+
+<p>子类想 <code>@Override</code> 这个方法会编译报错。</p>
+<h2 id="3-final-修饰类：不能被继承"><a href="#3-final-修饰类：不能被继承" class="headerlink" title="3. final 修饰类：不能被继承"></a>3. final 修饰类：不能被继承</h2><pre class="language-java" data-language="java"><code class="language-java"><span class="token keyword">public</span> <span class="token keyword">final</span> <span class="token keyword">class</span> <span class="token class-name">DataStore</span> <span class="token punctuation">&#123;</span> <span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span> <span class="token punctuation">&#125;</span></code></pre>
+
+<p>写了 <code>class MyStore extends DataStore</code> 会直接报错：DataStore 是 final 的，不能被继承。</p>
+<h2 id="为什么-DataStore-要-private-构造-final"><a href="#为什么-DataStore-要-private-构造-final" class="headerlink" title="为什么 DataStore 要 private 构造 + final"></a>为什么 DataStore 要 private 构造 + final</h2><pre class="language-java" data-language="java"><code class="language-java"><span class="token keyword">public</span> <span class="token keyword">final</span> <span class="token keyword">class</span> <span class="token class-name">DataStore</span> <span class="token punctuation">&#123;</span>
+    <span class="token keyword">private</span> <span class="token class-name">DataStore</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">&#123;</span><span class="token punctuation">&#125;</span>
+    <span class="token comment">// 全部 static 成员...</span>
+<span class="token punctuation">&#125;</span></code></pre>
+
+<ul>
+<li><code>private</code> 构造方法：外部 new 不出来，保证全系统只有类里预置的那一份数据；</li>
+<li><code>final</code> 修饰类：别的类继承不了，防止通过继承覆盖或篡改它的静态数据。</li>
+</ul>
+<p>两个一起用，等于把这个数据仓库彻底锁死成唯一而且不可派生。</p>
+<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>位置</th>
+<th>效果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>final</code> 变量</td>
+<td>只能赋值一次；引用类型锁的是引用</td>
+</tr>
+<tr>
+<td><code>final</code> 方法</td>
+<td>不能被重写</td>
+</tr>
+<tr>
+<td><code>final</code> 类</td>
+<td>不能被继承</td>
+</tr>
+</tbody></table></div>
+
+    </div>
+
+    
+      <div class="article__tags">
+        <a href="/tags/Java/">Java</a><a href="/tags/final/">final</a>
+      </div>
+    
+
+    <footer class="article__foot">
+      <a class="article__nav" href="/2025/10/19/java-collections-arraylist-hashmap/">← Java 集合框架：ArrayList、HashMap 重构存储</a>
+      <a class="article__nav article__nav--next" href="/2025/09/14/java-dao-layer/">Java DAO 数据访问层：分层、判空与 import →</a>
+    </footer>
+
+    
+<footer id="site-foot" class="site-foot" aria-label="页脚">
+  
+  <div class="site-foot__main">
+    <div class="site-foot__brand">
+      <p class="site-foot__name"><span class="brand__dot"></span>Candy_K1s2es Blog</p>
+      <p class="site-foot__tagline">写代码，也写点别的。</p>
+    </div>
+    <nav class="site-foot__col" aria-label="页脚导航">
+      <span class="site-foot__label">INDEX</span>
+      <div class="site-foot__links">
+        
+        <a class="site-foot__link" href="/posts/">全部文章</a>
+        
+        <a class="site-foot__link" href="/archives/">归档</a>
+        
+        <a class="site-foot__link" href="/categories/">分类</a>
+        
+        <a class="site-foot__link" href="/about/">关于</a>
+        
+      </div>
+    </nav>
+    <nav class="site-foot__col" aria-label="其他链接">
+      <span class="site-foot__label">ELSEWHERE</span>
+      <div class="site-foot__links">
+        <a class="site-foot__link" href="https://github.com/CandyK1s2es" target=&#34;_blank&#34; rel=&#34;noopener&#34;>GitHub <span class="site-foot__ext">↗</span></a>
+        <a class="site-foot__link" href="/atom.xml" type="application/atom+xml">RSS</a>
+      </div>
+    </nav>
+  </div>
+  
+  <div class="site-foot__base">
+    <span class="site-foot__copy">© 2026 Candy_K1s2es</span>
+    <span class="site-foot__made">Made with Hexo · 纸与墨</span>
+    <a class="site-foot__top" href="#top" data-top>回到顶部
+      <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+    </a>
+  </div>
+</footer>
+
+  </div>
+
+  <aside class="toc" id="toc" hidden>
+    <p class="toc__title">目录</p>
+    <ul class="toc__list" id="toc-list"></ul>
+  </aside>
+</article>
+
+  </main>
+
+  <button class="to-top" type="button" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+  </button>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>文件上传漏洞基础：原理、危害与防护 · Candy_K1s2es Blog</title>
+  <meta name="description" content="文件上传功能为什么危险、白名单与黑名单的区别、存储隔离和解析漏洞绕过 WAF 的常识，以及木马与病毒的差别。">
+  <meta name="author" content="Candy_K1s2es">
+  <meta name="theme-color" content="#FBF3DD">
+  <link rel="canonical" href="https://candyk1s2es.github.io/2026/10/13/file-upload-vuln-basics/">
+  <link rel="alternate" type="application/atom+xml" title="Candy_K1s2es Blog" href="/atom.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Candy_K1s2es Blog">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="文件上传漏洞基础：原理、危害与防护 · Candy_K1s2es Blog">
+  <meta property="og:description" content="文件上传功能为什么危险、白名单与黑名单的区别、存储隔离和解析漏洞绕过 WAF 的常识，以及木马与病毒的差别。">
+  <meta property="og:url" content="https://candyk1s2es.github.io/2026/10/13/file-upload-vuln-basics/">
+  <meta property="og:image" content="https://candyk1s2es.github.io/img/bg.webp">
+  <meta property="article:published_time" content="2026-10-13T12:55:00.000Z">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="文件上传漏洞基础：原理、危害与防护 · Candy_K1s2es Blog">
+  <meta name="twitter:description" content="文件上传功能为什么危险、白名单与黑名单的区别、存储隔离和解析漏洞绕过 WAF 的常识，以及木马与病毒的差别。">
+  <meta name="twitter:image" content="https://candyk1s2es.github.io/img/bg.webp">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="/favicon.ico">
+<meta name="generator" content="Hexo 8.1.2"></head>
+<body id="top" class="is-sub">
+  <div class="bg" aria-hidden="true">
+    <div class="bg__drift" id="bg-drift">
+      <picture>
+        
+        <img src="/img/bg-blur.webp" alt="" fetchpriority="high" decoding="async">
+      </picture>
+    </div>
+    <span class="bg__tint"></span>
+  </div>
+
+  <div class="cursor" id="cursor" aria-hidden="true">
+    <img class="cursor__arrow" src="/img/cursor-arrow.png" alt="">
+    <img class="cursor__sticker" src="/img/cursor-head.webp" alt="">
+  </div>
+
+  <div class="scroll-rail" id="scroll-rail" aria-hidden="true">
+    <span class="scroll-rail__bead" id="scroll-bead"></span>
+  </div>
+
+  <main class="stage">
+    
+<article class="article">
+  
+<a class="back-float back-float--article" href="/posts/" aria-label="返回上级" title="返回上级" data-back-history="true">
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M12 19l-7-7 7-7"/></svg>
+</a>
+
+  <div class="article__card">
+    
+<nav class="page-nav" aria-label="栏目导航">
+  
+    <a href="/posts/">全部文章</a>
+  
+    <a href="/archives/">归档</a>
+  
+    <a href="/categories/">分类</a>
+  
+    <a href="/about/">关于</a>
+  
+</nav>
+    <p class="eyebrow"><span class="eyebrow__dot"></span>NOTE</p>
+
+    <h1 class="article__title">文件上传漏洞基础：原理、危害与防护</h1>
+
+    <div class="article__meta">
+      <img class="article__avatar" src="/img/avatar-candy.webp" width="34" height="34" decoding="async" alt="">
+      <span>Candy_K1s2es</span>
+      <i>·</i>
+      <time datetime="2026-10-13T12:55:00.000Z">2026-10-13</time>
+      <i>·</i><a href="/categories/Web-%E5%AE%89%E5%85%A8/">Web 安全</a>
+      <i>·</i><span>网络安全 · 文件上传</span>
+      <i>·</i>
+      <span>2 分钟</span>
+    </div>
+
+    
+      <blockquote class="article__abstract">文件上传功能为什么危险、白名单与黑名单的区别、存储隔离和解析漏洞绕过 WAF 的常识，以及木马与病毒的差别。</blockquote>
+    
+
+    <div class="article__content post__content">
+      <h2 id="什么是文件上传漏洞"><a href="#什么是文件上传漏洞" class="headerlink" title="什么是文件上传漏洞"></a>什么是文件上传漏洞</h2><p>网站允许用户上传文件，但<strong>前端没有对上传的文件做严格过滤</strong>，导致攻击者可以上传恶意文件，并且该文件还能被服务器解析执行。</p>
+<p>一个正常的「上传头像」功能，如果允许传 <code>.php</code> &#x2F; <code>.jsp</code> 文件并且放进了网站可访问的目录，就相当于给攻击者在服务器上开了一个入口。</p>
+<h2 id="它的危害"><a href="#它的危害" class="headerlink" title="它的危害"></a>它的危害</h2><ul>
+<li>上传<strong>木马</strong>（webshell）：长期控制服务器、窃取数据；</li>
+<li>上传恶意脚本：在服务器上执行任意命令；</li>
+<li>上传大文件或畸形文件：占用磁盘、拖垮服务。</li>
+</ul>
+<p>小知识：<strong>木马 &#x3D; 偷偷窃取信息</strong>，<strong>病毒 &#x3D; 破坏系统</strong>。webshell 属于木马。</p>
+<h2 id="防护手段"><a href="#防护手段" class="headerlink" title="防护手段"></a>防护手段</h2><h3 id="1-白名单（更严谨）"><a href="#1-白名单（更严谨）" class="headerlink" title="1. 白名单（更严谨）"></a>1. 白名单（更严谨）</h3><p>只允许指定后缀上传，比如只允许 <code>.jpg</code>、<code>.png</code>、<code>.pdf</code>：</p>
+<pre class="language-java" data-language="java"><code class="language-java"><span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span><span class="token constant">ALLOWED</span><span class="token punctuation">.</span><span class="token function">contains</span><span class="token punctuation">(</span>ext<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token keyword">return</span> <span class="token string">"不允许上传该类型文件"</span><span class="token punctuation">;</span></code></pre>
+
+<p>白名单比黑名单安全，因为黑名单永远列不全。</p>
+<h3 id="2-黑名单"><a href="#2-黑名单" class="headerlink" title="2. 黑名单"></a>2. 黑名单</h3><p>禁止 <code>.php</code>、<code>.jsp</code> 等危险后缀。问题在于「漏一个就破功」，比如禁止了 <code>.php</code> 没禁止 <code>.php3</code>、<code>.phtml</code>，或者大小写混写、后缀截断等绕过。</p>
+<h3 id="3-存储隔离"><a href="#3-存储隔离" class="headerlink" title="3. 存储隔离"></a>3. 存储隔离</h3><p>上传的文件不要放在 Web 根目录下能直接访问的地方：</p>
+<ul>
+<li>与网站代码分开目录存储；</li>
+<li>上传目录禁止脚本执行；</li>
+<li>给上传文件重命名成随机字符串，不保留原文件名。</li>
+</ul>
+<h2 id="配合解析漏洞绕过-WAF"><a href="#配合解析漏洞绕过-WAF" class="headerlink" title="配合解析漏洞绕过 WAF"></a>配合解析漏洞绕过 WAF</h2><p>有的服务器（Apache、Nginx、IIS 某些配置）存在<strong>解析漏洞</strong>：双后缀、路径里的 <code>.php</code>、分号等特殊写法会让服务器把上传的图片当成脚本执行。攻击者利用这些特性和 WAF 拦截之间的差异，就能实现「表面合法、实际被执行」。</p>
+<h2 id="思考"><a href="#思考" class="headerlink" title="思考"></a>思考</h2><p>上传功能的安全，不只是「不让传 <code>.php</code>」这么简单：</p>
+<ol>
+<li>限制后缀（白名单）；</li>
+<li>校验 MIME 类型和文件内容（文件头）；</li>
+<li>文件名重写；</li>
+<li>上传目录与脚本执行隔离。</li>
+</ol>
+<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><ul>
+<li>文件上传漏洞 &#x3D; 未严格过滤 + 上传的文件能被解析执行；</li>
+<li>白名单比黑名单严谨；</li>
+<li>存储隔离 + 重命名 + 禁执行，缺一不可。</li>
+</ul>
+
+    </div>
+
+    
+      <div class="article__tags">
+        <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/">网络安全</a><a href="/tags/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0/">文件上传</a>
+      </div>
+    
+
+    <footer class="article__foot">
+      <a class="article__nav" href="/2026/10/15/python-string-methods/">← Python 字符串常用方法：大小写、修剪、替换与拆分</a>
+      <a class="article__nav article__nav--next" href="/2026/09/06/java-exception-input/">Java 异常处理：让用户输入不再让程序崩溃 →</a>
+    </footer>
+
+    
+<footer id="site-foot" class="site-foot" aria-label="页脚">
+  
+  <div class="site-foot__main">
+    <div class="site-foot__brand">
+      <p class="site-foot__name"><span class="brand__dot"></span>Candy_K1s2es Blog</p>
+      <p class="site-foot__tagline">写代码，也写点别的。</p>
+    </div>
+    <nav class="site-foot__col" aria-label="页脚导航">
+      <span class="site-foot__label">INDEX</span>
+      <div class="site-foot__links">
+        
+        <a class="site-foot__link" href="/posts/">全部文章</a>
+        
+        <a class="site-foot__link" href="/archives/">归档</a>
+        
+        <a class="site-foot__link" href="/categories/">分类</a>
+        
+        <a class="site-foot__link" href="/about/">关于</a>
+        
+      </div>
+    </nav>
+    <nav class="site-foot__col" aria-label="其他链接">
+      <span class="site-foot__label">ELSEWHERE</span>
+      <div class="site-foot__links">
+        <a class="site-foot__link" href="https://github.com/CandyK1s2es" target=&#34;_blank&#34; rel=&#34;noopener&#34;>GitHub <span class="site-foot__ext">↗</span></a>
+        <a class="site-foot__link" href="/atom.xml" type="application/atom+xml">RSS</a>
+      </div>
+    </nav>
+  </div>
+  
+  <div class="site-foot__base">
+    <span class="site-foot__copy">© 2026 Candy_K1s2es</span>
+    <span class="site-foot__made">Made with Hexo · 纸与墨</span>
+    <a class="site-foot__top" href="#top" data-top>回到顶部
+      <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+    </a>
+  </div>
+</footer>
+
+  </div>
+
+  <aside class="toc" id="toc" hidden>
+    <p class="toc__title">目录</p>
+    <ul class="toc__list" id="toc-list"></ul>
+  </aside>
+</article>
+
+  </main>
+
+  <button class="to-top" type="button" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+  </button>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>

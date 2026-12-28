@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Java 多态与向上转型：一行 menu.start() 打出两套菜单 · Candy_K1s2es Blog</title>
+  <meta name="description" content="在 BaseMenu 里加 start()，用父类引用指向子类对象：编译看左边，运行看右边，这就是多态。">
+  <meta name="author" content="Candy_K1s2es">
+  <meta name="theme-color" content="#FBF3DD">
+  <link rel="canonical" href="https://candyk1s2es.github.io/2026/09/05/java-polymorphism/">
+  <link rel="alternate" type="application/atom+xml" title="Candy_K1s2es Blog" href="/atom.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Candy_K1s2es Blog">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Java 多态与向上转型：一行 menu.start() 打出两套菜单 · Candy_K1s2es Blog">
+  <meta property="og:description" content="在 BaseMenu 里加 start()，用父类引用指向子类对象：编译看左边，运行看右边，这就是多态。">
+  <meta property="og:url" content="https://candyk1s2es.github.io/2026/09/05/java-polymorphism/">
+  <meta property="og:image" content="https://candyk1s2es.github.io/img/bg.webp">
+  <meta property="article:published_time" content="2026-09-05T11:24:00.000Z">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Java 多态与向上转型：一行 menu.start() 打出两套菜单 · Candy_K1s2es Blog">
+  <meta name="twitter:description" content="在 BaseMenu 里加 start()，用父类引用指向子类对象：编译看左边，运行看右边，这就是多态。">
+  <meta name="twitter:image" content="https://candyk1s2es.github.io/img/bg.webp">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="/favicon.ico">
+<meta name="generator" content="Hexo 8.1.2"></head>
+<body id="top" class="is-sub">
+  <div class="bg" aria-hidden="true">
+    <div class="bg__drift" id="bg-drift">
+      <picture>
+        
+        <img src="/img/bg-blur.webp" alt="" fetchpriority="high" decoding="async">
+      </picture>
+    </div>
+    <span class="bg__tint"></span>
+  </div>
+
+  <div class="cursor" id="cursor" aria-hidden="true">
+    <img class="cursor__arrow" src="/img/cursor-arrow.png" alt="">
+    <img class="cursor__sticker" src="/img/cursor-head.webp" alt="">
+  </div>
+
+  <div class="scroll-rail" id="scroll-rail" aria-hidden="true">
+    <span class="scroll-rail__bead" id="scroll-bead"></span>
+  </div>
+
+  <main class="stage">
+    
+<article class="article">
+  
+<a class="back-float back-float--article" href="/posts/" aria-label="返回上级" title="返回上级" data-back-history="true">
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M12 19l-7-7 7-7"/></svg>
+</a>
+
+  <div class="article__card">
+    
+<nav class="page-nav" aria-label="栏目导航">
+  
+    <a href="/posts/">全部文章</a>
+  
+    <a href="/archives/">归档</a>
+  
+    <a href="/categories/">分类</a>
+  
+    <a href="/about/">关于</a>
+  
+</nav>
+    <p class="eyebrow"><span class="eyebrow__dot"></span>NOTE</p>
+
+    <h1 class="article__title">Java 多态与向上转型：一行 menu.start() 打出两套菜单</h1>
+
+    <div class="article__meta">
+      <img class="article__avatar" src="/img/avatar-candy.webp" width="34" height="34" decoding="async" alt="">
+      <span>Candy_K1s2es</span>
+      <i>·</i>
+      <time datetime="2026-09-05T11:24:00.000Z">2026-09-05</time>
+      <i>·</i><a href="/categories/Java-%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/">Java 面向对象</a>
+      <i>·</i><span>Java · 多态 · 向上转型</span>
+      <i>·</i>
+      <span>3 分钟</span>
+    </div>
+
+    
+      <blockquote class="article__abstract">在 BaseMenu 里加 start()，用父类引用指向子类对象：编译看左边，运行看右边，这就是多态。</blockquote>
+    
+
+    <div class="article__content post__content">
+      <p>在 <code>BaseMenu</code> 里加一个 <code>start()</code> 方法，把「显示菜单 → 读选择 → 处理」的循环统一起来，然后登录分发的地方只写一行 <code>menu.start()</code>。</p>
+<h2 id="BaseMenu-增加-start"><a href="#BaseMenu-增加-start" class="headerlink" title="BaseMenu 增加 start()"></a>BaseMenu 增加 start()</h2><pre class="language-java" data-language="java"><code class="language-java"><span class="token keyword">public</span> <span class="token keyword">void</span> <span class="token function">start</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+    <span class="token keyword">while</span> <span class="token punctuation">(</span><span class="token boolean">true</span><span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+        <span class="token function">showMenu</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>                    <span class="token comment">// 调用的是子类重写后的版本</span>
+        <span class="token keyword">int</span> choice <span class="token operator">=</span> <span class="token function">readInt</span><span class="token punctuation">(</span><span class="token string">"操作编号"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token keyword">if</span> <span class="token punctuation">(</span>choice <span class="token operator">==</span> <span class="token number">0</span><span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+            <span class="token class-name">System</span><span class="token punctuation">.</span>out<span class="token punctuation">.</span><span class="token function">println</span><span class="token punctuation">(</span><span class="token string">"正在退出菜单..."</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+            <span class="token keyword">break</span><span class="token punctuation">;</span>
+        <span class="token punctuation">&#125;</span>
+        <span class="token function">handleChoice</span><span class="token punctuation">(</span>choice<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">&#125;</span>
+<span class="token punctuation">&#125;</span></code></pre>
+
+<h2 id="改造分发逻辑"><a href="#改造分发逻辑" class="headerlink" title="改造分发逻辑"></a>改造分发逻辑</h2><pre class="language-java" data-language="java"><code class="language-java"><span class="token keyword">public</span> <span class="token keyword">static</span> <span class="token keyword">void</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token class-name">String</span><span class="token punctuation">[</span><span class="token punctuation">]</span> args<span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+    <span class="token class-name">Scanner</span> sc <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">Scanner</span><span class="token punctuation">(</span><span class="token class-name">System</span><span class="token punctuation">.</span>in<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token class-name">BaseMenu</span> menu <span class="token operator">=</span> <span class="token function">login</span><span class="token punctuation">(</span>sc<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>menu <span class="token operator">!=</span> <span class="token keyword">null</span><span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+        menu<span class="token punctuation">.</span><span class="token function">start</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">&#125;</span>
+    sc<span class="token punctuation">.</span><span class="token function">close</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">&#125;</span>
+
+<span class="token keyword">public</span> <span class="token keyword">static</span> <span class="token class-name">BaseMenu</span> <span class="token function">login</span><span class="token punctuation">(</span><span class="token class-name">Scanner</span> sc<span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+    <span class="token comment">// 管理员账号密码正确 → return new AdminMenu(sc);</span>
+    <span class="token comment">// 普通顾客 → return new CustomerMenu(sc);</span>
+    <span class="token comment">// 用户名或密码错误 → return null;</span>
+<span class="token punctuation">&#125;</span></code></pre>
+
+<p>改造前是直接 <code>new AdminMenu(sc).start()</code> 或 <code>new CustomerMenu(sc).start()</code>；改造后：</p>
+<pre class="language-java" data-language="java"><code class="language-java"><span class="token class-name">BaseMenu</span> menu <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">AdminMenu</span><span class="token punctuation">(</span>sc<span class="token punctuation">)</span><span class="token punctuation">;</span>
+menu<span class="token punctuation">.</span><span class="token function">start</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre>
+
+<p>同一个 <code>menu.start()</code> 调用，管理员跑出管理员菜单，顾客跑出顾客菜单。</p>
+<h2 id="向上转型"><a href="#向上转型" class="headerlink" title="向上转型"></a>向上转型</h2><p><code>BaseMenu menu = new AdminMenu(sc);</code> 右边创建的是子类对象，左边却用父类声明——把子类对象赋给父类引用，叫<strong>向上转型</strong>，是自动完成的。</p>
+<p>它的优点：</p>
+<ul>
+<li>调用方只依赖 <code>BaseMenu</code>，写一次 <code>menu.start()</code> 就能跑两套菜单；</li>
+<li>以后要加一个「店长菜单」，只要它也继承 BaseMenu，分发那行代码一行都不用改。</li>
+</ul>
+<h2 id="动态绑定：编译看左边，运行看右边"><a href="#动态绑定：编译看左边，运行看右边" class="headerlink" title="动态绑定：编译看左边，运行看右边"></a>动态绑定：编译看左边，运行看右边</h2><ul>
+<li><strong>编译期</strong>：只按引用类型 <code>BaseMenu</code> 检查有没有 <code>start()</code> 这个方法；</li>
+<li><strong>运行期</strong>：JVM 看堆里真实的对象类型，去找它重写过的 <code>showMenu()</code>。</li>
+</ul>
+<p>这种机制叫<strong>动态绑定</strong>（运行时绑定），体现的就是多态：同一句调用，不同对象有不同表现。</p>
+<h2 id="两个容易迷糊的点"><a href="#两个容易迷糊的点" class="headerlink" title="两个容易迷糊的点"></a>两个容易迷糊的点</h2><ol>
+<li><strong>父类引用看不到子类特有的方法</strong>。<code>menu</code> 声明成 <code>BaseMenu</code> 之后，只能调用 BaseMenu 里有的方法；要用 AdminMenu 自己新增的方法，得先向下转型：<code>((AdminMenu) menu).showMenu()</code>。</li>
+<li><strong>验证真实类型</strong>：<code>System.out.println(menu.getClass().getName());</code> 可以打印出运行时它到底是什么类。</li>
+</ol>
+<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><ul>
+<li>向上转型：<code>父类 引用 = new 子类();</code>；</li>
+<li>动态绑定：编译看左边（能不能调），运行看右边（实际调哪个）；</li>
+<li>多态让分发逻辑只依赖抽象，加新角色不用改旧代码。</li>
+</ul>
+
+    </div>
+
+    
+      <div class="article__tags">
+        <a href="/tags/Java/">Java</a><a href="/tags/%E5%A4%9A%E6%80%81/">多态</a><a href="/tags/%E5%90%91%E4%B8%8A%E8%BD%AC%E5%9E%8B/">向上转型</a>
+      </div>
+    
+
+    <footer class="article__foot">
+      <a class="article__nav" href="/2026/09/06/java-exception-input/">← Java 异常处理：让用户输入不再让程序崩溃</a>
+      <a class="article__nav article__nav--next" href="/2026/08/09/java-static-keyword/">Java static 关键字：静态变量、静态代码块与内存仓库 →</a>
+    </footer>
+
+    
+<footer id="site-foot" class="site-foot" aria-label="页脚">
+  
+  <div class="site-foot__main">
+    <div class="site-foot__brand">
+      <p class="site-foot__name"><span class="brand__dot"></span>Candy_K1s2es Blog</p>
+      <p class="site-foot__tagline">写代码，也写点别的。</p>
+    </div>
+    <nav class="site-foot__col" aria-label="页脚导航">
+      <span class="site-foot__label">INDEX</span>
+      <div class="site-foot__links">
+        
+        <a class="site-foot__link" href="/posts/">全部文章</a>
+        
+        <a class="site-foot__link" href="/archives/">归档</a>
+        
+        <a class="site-foot__link" href="/categories/">分类</a>
+        
+        <a class="site-foot__link" href="/about/">关于</a>
+        
+      </div>
+    </nav>
+    <nav class="site-foot__col" aria-label="其他链接">
+      <span class="site-foot__label">ELSEWHERE</span>
+      <div class="site-foot__links">
+        <a class="site-foot__link" href="https://github.com/CandyK1s2es" target=&#34;_blank&#34; rel=&#34;noopener&#34;>GitHub <span class="site-foot__ext">↗</span></a>
+        <a class="site-foot__link" href="/atom.xml" type="application/atom+xml">RSS</a>
+      </div>
+    </nav>
+  </div>
+  
+  <div class="site-foot__base">
+    <span class="site-foot__copy">© 2026 Candy_K1s2es</span>
+    <span class="site-foot__made">Made with Hexo · 纸与墨</span>
+    <a class="site-foot__top" href="#top" data-top>回到顶部
+      <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+    </a>
+  </div>
+</footer>
+
+  </div>
+
+  <aside class="toc" id="toc" hidden>
+    <p class="toc__title">目录</p>
+    <ul class="toc__list" id="toc-list"></ul>
+  </aside>
+</article>
+
+  </main>
+
+  <button class="to-top" type="button" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+  </button>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>
