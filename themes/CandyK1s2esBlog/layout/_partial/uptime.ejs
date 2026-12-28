@@ -1,0 +1,41 @@
+<%
+  /* 首页翻页计时器：本站已存在（天 / 时 / 分 / 秒）
+     起始时间在主题 _config.yml → home.uptime.since 修改；这里先按构建时间渲染首帧，浏览器加载后由 main.js 逐秒翻页 */
+  const up = (theme.home && theme.home.uptime) || {};
+  if (up.enable !== false) {
+    const since = up.since || '2026-12-14T00:00:00+08:00';
+    const sinceMs = Date.parse(since);
+    let diff = Math.max(0, isNaN(sinceMs) ? 0 : Date.now() - sinceMs);
+    const dd = Math.floor(diff / 86400000); diff -= dd * 86400000;
+    const hh = Math.floor(diff / 3600000); diff -= hh * 3600000;
+    const mm = Math.floor(diff / 60000); diff -= mm * 60000;
+    const ss = Math.floor(diff / 1000);
+    const pad2 = function (n) { return n < 10 ? '0' + n : String(n); };
+    const groups = [
+      { key: 'd', val: String(dd).padStart(2, '0'), unit: '天' },
+      { key: 'h', val: pad2(hh), unit: '时' },
+      { key: 'm', val: pad2(mm), unit: '分' },
+      { key: 's', val: pad2(ss), unit: '秒' }
+    ];
+%>
+<div class="uptime" data-since="<%= since %>">
+  <p class="uptime__label">
+    <span class="uptime__dot"></span>
+    <span class="uptime__en">SITE UPTIME</span>
+    <span class="uptime__rule"></span>
+    <span class="uptime__cn">本站已存在</span>
+  </p>
+  <div class="uptime__clock" role="timer" aria-live="off" aria-label="本站已存在 <%= dd %> 天 <%= hh %> 小时 <%= mm %> 分 <%= ss %> 秒">
+    <% groups.forEach(function (g) { %>
+      <div class="uptime__group" data-unit="<%= g.key %>">
+        <div class="uptime__digits">
+          <% g.val.split('').forEach(function (ch) { %>
+            <span class="flip" data-value="<%= ch %>"><span class="flip__half flip__half--top"><b><%= ch %></b></span><span class="flip__half flip__half--bottom"><b><%= ch %></b></span><span class="flip__leaf flip__leaf--top" aria-hidden="true"><b><%= ch %></b></span><span class="flip__leaf flip__leaf--bottom" aria-hidden="true"><b><%= ch %></b></span></span>
+          <% }); %>
+        </div>
+        <span class="uptime__unit"><%= g.unit %></span>
+      </div>
+    <% }); %>
+  </div>
+</div>
+<% } %>

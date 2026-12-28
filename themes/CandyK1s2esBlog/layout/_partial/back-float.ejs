@@ -1,0 +1,9 @@
+<%
+  const fLabel = (typeof label !== 'undefined' && label) ? label : '返回上级';
+  const fHref = (typeof href !== 'undefined' && href) ? href : '/posts/';
+  const fHistory = (typeof historyBack !== 'undefined' && historyBack) ? true : false;
+  const fExtra = (typeof extraClass !== 'undefined' && extraClass) ? extraClass : '';
+%>
+<a class="back-float<%- fExtra ? ' ' + fExtra : '' %>" href="<%- url_for(fHref) %>" aria-label="<%= fLabel %>" title="<%= fLabel %>"<%- fHistory ? ' data-back-history="true"' : '' %>>
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M12 19l-7-7 7-7"/></svg>
+</a>

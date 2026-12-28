@@ -1,0 +1,45 @@
+<%
+  const about = theme.about || {};
+  const title = page.title || '关于';
+  const subtitle = page.subtitle || about.subtitle || '';
+  const meta = page.meta || about.meta || '';
+  const avatar = page.avatar || about.avatar || '/img/avatar-candy.webp';
+  const tags = page.tags || [];
+  const links = page.links || (theme.links || []);
+  const navCurrent = '/' + String(page.path || '').split('/')[0] + '/';
+%>
+<%- partial('_partial/back-float', { label: '返回首页', href: '/', extraClass: 'back-float--about' }) %>
+<section class="panel panel--about">
+  <header class="panel__head panel__head--about">
+    <%- partial('_partial/page-nav', { current: navCurrent }) %>
+    <p class="eyebrow"><span class="eyebrow__dot"></span><%= page.eyebrow || 'ABOUT' %></p>
+    <div class="about__top">
+      <div>
+        <h1 class="panel__title"><%= title %></h1>
+        <% if (subtitle) { %><p class="about__subtitle"><%= subtitle %></p><% } %>
+      </div>
+      <img class="about__avatar" src="<%- url_for(avatar) %>" width="112" height="112" decoding="async" alt="<%= config.author %>">
+    </div>
+    <% if (meta) { %><p class="panel__sub"><%= meta %></p><% } %>
+  </header>
+
+  <div class="about__content post__content">
+    <%- String(page.content || '').replace(/<table>/g, '<div class="table-wrap"><table>').replace(/<\/table>/g, '</table></div>') %>
+  </div>
+
+  <% if (tags.length) { %>
+    <div class="article__tags">
+      <% tags.forEach(function (tag) { %><span><%= tag %></span><% }); %>
+    </div>
+  <% } %>
+
+  <% if (links.length) { %>
+    <div class="about__links">
+      <% links.forEach(function (link) { %>
+        <a href="<%- (link.external || /^https?:/.test(link.url)) ? link.url : url_for(link.url) %>"<%- (link.external || /^https?:/.test(link.url)) ? ' target="_blank" rel="noopener"' : '' %>><%= link.name %></a>
+      <% }); %>
+    </div>
+  <% } %>
+
+  <%- partial('_partial/site-foot') %>
+</section>

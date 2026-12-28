@@ -1,0 +1,9 @@
+<%
+  const navItems = theme.menu || [];
+  const navCurrent = (typeof current !== 'undefined' && current) ? current : '';
+%>
+<nav class="page-nav" aria-label="栏目导航">
+  <% navItems.forEach(function (item) { %>
+    <a href="<%- url_for(item.path) %>"<%- item.path === navCurrent ? ' aria-current="page"' : '' %>><%= item.name %></a>
+  <% }); %>
+</nav>

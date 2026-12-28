@@ -1,0 +1,40 @@
+<%
+  const list = page.posts || site.posts;
+  const all = list.toArray();
+  const total = page.total || 1;
+  const current = page.current || 1;
+  const catName = page.category ? (page.category.name || page.category) : '';
+  const tagName = page.tag ? (page.tag.name || page.tag) : '';
+  const label = catName ? 'CATEGORY' : (tagName ? 'TAG' : 'ARCHIVE');
+  const heading = catName || tagName || (page.year ? page.year + '年' + (page.month ? page.month + '月' : '') : '全部文章');
+  const backHref = catName ? '/categories/' : (tagName ? '/posts/' : (page.year ? '/archives/' : '/'));
+  const backLabel = (catName || tagName || page.year) ? '返回上级' : '返回首页';
+  const navCurrent = catName ? '/categories/' : (page.year ? '/archives/' : '/posts/');
+%>
+<section class="list">
+  <%- partial('_partial/back-float', { label: backLabel, href: backHref }) %>
+  <header class="list__head">
+    <%- partial('_partial/page-nav', { current: navCurrent }) %>
+    <p class="eyebrow"><span class="eyebrow__dot"></span><%= label %></p>
+    <h1 class="list__title"><%= heading %></h1>
+    <p class="list__sub"><%= all.length %> 篇文章</p>
+  </header>
+
+  <div class="list__items">
+    <% all.forEach(function (post) { %>
+      <%- partial('_partial/post-card', { post: post }) %>
+    <% }); %>
+  </div>
+
+  <% if (total > 1) { %>
+    <nav class="pager">
+      <% if (current > 1) { %><a href="<%- url_for((current === 2 ? page.base : page.base + 'page/' + (current - 1) + '/')) %>">← 上一页</a><% } %>
+      <span><%= current %> / <%= total %></span>
+      <% if (current < total) { %><a href="<%- url_for(page.base + 'page/' + (current + 1) + '/') %>">下一页 →</a><% } %>
+    </nav>
+  <% } %>
+
+  <div class="site-foot-card">
+    <%- partial('_partial/site-foot') %>
+  </div>
+</section>

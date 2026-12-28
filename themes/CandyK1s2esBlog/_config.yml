@@ -1,0 +1,54 @@
+# CandyK1s2esBlog 主题配置
+
+# 导航（首页 2×2 按钮 + 子页返回）
+menu:
+  - name: 全部文章
+    path: /posts/
+    num: '01'
+  - name: 归档
+    path: /archives/
+    num: '02'
+  - name: 分类
+    path: /categories/
+    num: '03'
+  - name: 关于
+    path: /about/
+    num: '04'
+
+# 首页底部链接
+links:
+  - name: GitHub
+    url: https://github.com/CandyK1s2es
+    external: true
+  - name: 关于我
+    url: /about/
+    external: false
+
+# 首页文案（留空则取站点配置）
+home:
+  tagline: ''      # 留空用 site.subtitle
+  desc: ''         # 留空用 site.description
+  # 首页翻页计时器（网站存在时间）：上线后把 since 改成实际时间即可
+  uptime:
+    enable: true
+    since: '2026-12-14T00:00:00+08:00'   # 北京时间，格式 YYYY-MM-DDTHH:mm:ss+08:00
+
+# 关于页默认值（可被 source/about/index.md 的 front-matter 覆盖）
+about:
+  subtitle: 写代码，也写点别的。
+  meta: 泉州 · 学习笔记与实验记录
+  avatar: /img/avatar-candy.webp
+
+# 列表页卡片右侧头像贴纸
+list_sticker: /img/avatar.webp
+list_sticker_blink: /img/avatar-blink.webp
+
+# 分类页右上角贴纸
+category_sticker: /img/sticker-02.webp
+category_sticker_blink: /img/sticker-02-blink.webp
+# 归档页右上角贴纸
+archive_sticker: /img/sticker-q.webp
+archive_sticker_blink: /img/sticker-q-blink.webp
+
+# 列表页每页篇数（/posts/ 页）
+per_page: 8

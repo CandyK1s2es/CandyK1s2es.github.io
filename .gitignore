@@ -1,0 +1,20 @@
+.DS_Store
+Thumbs.db
+db.json
+*.log
+node_modules/
+public/
+.deploy*/
+_multiconfig.yml
+
+# 本地开发产物，不进仓库
+_shots/
+_tmp/
+design/
+工作进程.md
+_t_*.mjs
+_check_*.py
+
+# 旧版打包备份与背景图历史备份（当前版本 bg.webp / bg-blur.webp / bg-mobile.webp 照常入库）
+_pack/
+themes/CandyK1s2esBlog/source/img/_orig/bg-*

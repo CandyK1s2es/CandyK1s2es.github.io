@@ -1,0 +1,91 @@
+# Hexo Configuration
+## Docs: https://hexo.io/docs/configuration.html
+
+# Site
+title: Candy_K1s2es Blog
+subtitle: 写代码，也写点别的。
+description: 一个人的技术笔记与生活随笔。
+keywords: 博客, Hexo, 前端
+author: Candy_K1s2es
+language: zh-CN
+timezone: Asia/Shanghai
+
+# URL
+url: https://candyk1s2es.github.io
+permalink: :year/:month/:day/:title/
+permalink_defaults:
+pretty_urls:
+  trailing_index: true
+  trailing_html: true
+
+# Directory
+source_dir: source
+public_dir: public
+tag_dir: tags
+archive_dir: archives
+category_dir: categories
+code_dir: downloads/code
+i18n_dir: :lang
+skip_render:
+
+# Writing
+new_post_name: :title.md
+default_layout: post
+titlecase: false
+external_link:
+  enable: true
+  field: site
+  exclude: ''
+filename_case: 0
+render_drafts: false
+post_asset_folder: false
+relative_link: false
+future: true
+syntax_highlighter: prismjs
+prismjs:
+  preprocess: true
+  line_number: false
+  tab_replace: '  '
+
+# Home page setting
+index_generator:
+  path: ''
+  per_page: 10
+  order_by: -date
+
+# Category & Tag
+default_category: uncategorized
+category_map:
+tag_map:
+
+# Date / Time format
+date_format: YYYY-MM-DD
+time_format: HH:mm:ss
+updated_option: 'mtime'
+
+# Pagination
+per_page: 10
+pagination_dir: page
+
+# Include / Exclude file(s)
+include:
+exclude:
+ignore:
+
+# Extensions
+theme: CandyK1s2esBlog
+
+# Feed
+feed:
+  type: atom
+  path: atom.xml
+  limit: 20
+
+# Deployment
+# 线上部署由 .github/workflows/pages.yml 自动完成（push main 后构建并推 gh-pages）
+# 下面的配置仅作本地手动 `hexo deploy` 的兜底
+deploy:
+  type: git
+  repo: https://github.com/CandyK1s2es/CandyK1s2es.github.io.git
+  branch: gh-pages
+  message: "CandyK1s2es Blog 更新"

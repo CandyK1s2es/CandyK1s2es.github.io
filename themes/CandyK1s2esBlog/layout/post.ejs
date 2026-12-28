@@ -1,0 +1,54 @@
+<%
+  const post = page;
+  const cats = post.categories && post.categories.length ? post.categories.toArray() : [];
+  const tags = post.tags && post.tags.length ? post.tags.toArray() : [];
+  const plain = strip_html(post.content || '');
+  const minutes = Math.max(1, Math.round(plain.replace(/\s/g, '').length / 400));
+  const abstract = post.description || (post.excerpt ? strip_html(post.excerpt).trim() : '');
+%>
+<article class="article">
+  <%- partial('_partial/back-float', { label: '返回上级', href: '/posts/', historyBack: true, extraClass: 'back-float--article' }) %>
+  <div class="article__card">
+    <%- partial('_partial/page-nav', { current: '' }) %>
+    <p class="eyebrow"><span class="eyebrow__dot"></span>NOTE</p>
+
+    <h1 class="article__title"><%= post.title %></h1>
+
+    <div class="article__meta">
+      <img class="article__avatar" src="<%- url_for(theme.avatar || (theme.about && theme.about.avatar) || '/img/avatar-candy.webp') %>" width="34" height="34" decoding="async" alt="">
+      <span><%= config.author %></span>
+      <i>·</i>
+      <time datetime="<%= post.date.toISOString() %>"><%= date(post.date, 'YYYY-MM-DD') %></time>
+      <% if (cats.length) { %><i>·</i><a href="<%- url_for(cats[0].path) %>"><%= cats[0].name %></a><% } %>
+      <% if (tags.length) { %><i>·</i><span><%= tags.map(t => t.name).join(' · ') %></span><% } %>
+      <i>·</i>
+      <span><%= minutes %> 分钟</span>
+    </div>
+
+    <% if (abstract) { %>
+      <blockquote class="article__abstract"><%= abstract %></blockquote>
+    <% } %>
+
+    <div class="article__content post__content">
+      <%- String(post.content || '').replace(/<table>/g, '<div class="table-wrap"><table>').replace(/<\/table>/g, '</table></div>') %>
+    </div>
+
+    <% if (tags.length) { %>
+      <div class="article__tags">
+        <% tags.forEach(function (tag) { %><a href="<%- url_for(tag.path) %>"><%= tag.name %></a><% }); %>
+      </div>
+    <% } %>
+
+    <footer class="article__foot">
+      <% if (post.prev) { %><a class="article__nav" href="<%- url_for(post.prev.path) %>">← <%= post.prev.title %></a><% } %>
+      <% if (post.next) { %><a class="article__nav article__nav--next" href="<%- url_for(post.next.path) %>"><%= post.next.title %> →</a><% } %>
+    </footer>
+
+    <%- partial('_partial/site-foot') %>
+  </div>
+
+  <aside class="toc" id="toc" hidden>
+    <p class="toc__title">目录</p>
+    <ul class="toc__list" id="toc-list"></ul>
+  </aside>
+</article>

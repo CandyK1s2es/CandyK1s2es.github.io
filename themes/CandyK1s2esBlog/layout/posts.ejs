@@ -1,0 +1,37 @@
+<%
+  const asc = page.order === 'asc';
+  const source = (page.posts || site.posts).toArray();
+  const all = source.slice().sort(function (a, b) {
+    return asc ? a.date.valueOf() - b.date.valueOf() : b.date.valueOf() - a.date.valueOf();
+  });
+  const descPath = url_for('/posts/');
+  const ascPath = url_for('/posts/asc/');
+%>
+<section class="list">
+  <%- partial('_partial/back-float', { label: '返回上级', href: '/' }) %>
+  <%- partial('_partial/page-nav', { current: '/posts/' }) %>
+  <div class="toolbar">
+    <div class="search" role="search">
+      <svg class="search__icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+      <input id="search-input" type="search" placeholder="搜索标题、分类、标签或正文" autocomplete="off" aria-label="搜索文章">
+    </div>
+    <div class="sort" role="group" aria-label="按发布时间排序">
+      <a class="sort__opt<%= asc ? '' : ' is-active' %>" href="<%- descPath %>" data-base="<%- descPath %>" data-order="desc"<%= asc ? '' : ' aria-current="true"' %>>最新在前</a>
+      <a class="sort__opt<%= asc ? ' is-active' : '' %>" href="<%- ascPath %>" data-base="<%- ascPath %>" data-order="asc"<%= asc ? ' aria-current="true"' : '' %>>最早在前</a>
+    </div>
+  </div>
+
+  <p class="list__hint" id="search-hint" hidden></p>
+
+  <div class="search-results" id="search-results" data-index-url="<%- url_for('/search.json') %>" aria-live="polite" hidden></div>
+
+  <div class="list__items" id="post-list">
+    <% all.forEach(function (post) { %>
+      <%- partial('_partial/post-card', { post: post }) %>
+    <% }); %>
+  </div>
+
+  <div class="site-foot-card">
+    <%- partial('_partial/site-foot') %>
+  </div>
+</section>

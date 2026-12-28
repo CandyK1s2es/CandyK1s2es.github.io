@@ -1,0 +1,62 @@
+<% if (page.year || page.month) { %>
+
+  <%- partial('_partial/post-list') %>
+
+<% } else { %>
+
+<%
+  const posts = site.posts.toArray();
+  const byYear = {};
+  posts.forEach(function (p) {
+    const y = p.date.year();
+    const m = p.date.month() + 1;
+    byYear[y] = byYear[y] || { count: 0, months: {} };
+    byYear[y].count += 1;
+    byYear[y].months[m] = (byYear[y].months[m] || 0) + 1;
+  });
+  const years = Object.keys(byYear).sort(function (a, b) { return b - a; });
+  const latest = posts.length ? posts[0].date : null;
+  const curYear = latest ? latest.year() : 0;
+  const curMonth = latest ? latest.month() + 1 : 0;
+  const range = years.length ? years[years.length - 1] + ' — ' + years[0] : '—';
+  const monthNames = ['01','02','03','04','05','06','07','08','09','10','11','12'];
+%>
+<%- partial('_partial/back-float', { label: '返回上级', href: '/', extraClass: 'back-float--archive' }) %>
+<section class="panel panel--archive">
+  <header class="panel__head">
+    <%- partial('_partial/page-nav', { current: '/archives/' }) %>
+    <p class="eyebrow"><span class="eyebrow__dot"></span>ARCHIVES</p>
+    <h1 class="panel__title">归档</h1>
+    <p class="panel__sub"><%= range %> · <%= posts.length %> 篇文章<a class="panel__more" href="<%- url_for('/posts/') %>">全部文章 ›</a></p>
+    <span class="panel__sticker sticker-live" aria-hidden="true">
+      <span class="sticker-live__frame">
+        <img class="sticker-live__open" src="<%- url_for(theme.archive_sticker || '/img/sticker-q.webp') %>" width="200" height="315" decoding="async" alt="">
+        <% if (theme.archive_sticker_blink) { %><img class="sticker-live__blink" src="<%- url_for(theme.archive_sticker_blink) %>" width="200" height="315" decoding="async" alt=""><% } %>
+      </span>
+    </span>
+  </header>
+
+  <div class="years">
+    <% years.forEach(function (y) { const info = byYear[y]; %>
+      <div class="year">
+        <div class="year__label">
+          <h2><%= y %></h2>
+          <p><%= info.count %> 篇</p>
+        </div>
+        <div class="year__months">
+          <% monthNames.forEach(function (m, idx) { const mm = idx + 1; const has = !!info.months[mm]; %>
+            <% if (has) { %>
+              <a class="month<%= (Number(y) === curYear && mm === curMonth) ? ' is-current' : '' %>" href="<%- url_for('/archives/' + y + '/' + m + '/') %>"><%= m %><span><%= info.months[mm] %></span></a>
+            <% } else { %>
+              <span class="month is-empty"><%= m %></span>
+            <% } %>
+          <% }); %>
+        </div>
+      </div>
+    <% }); %>
+  </div>
+
+  <%- partial('_partial/site-foot') %>
+</section>
+
+<% } %>

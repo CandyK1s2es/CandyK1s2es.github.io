@@ -1,0 +1,64 @@
+<%
+  const pageTitle = is_home() ? config.title : (page.title ? page.title + ' · ' + config.title : config.title);
+  const rawDesc = page.description || (is_post() && page.excerpt ? strip_html(page.excerpt) : '') || config.description || '';
+  const pageDesc = String(rawDesc).replace(/\s+/g, ' ').trim();
+  const canonical = (is_home() ? full_url_for('/') : full_url_for(page.path || '/')).replace(/index\.html$/, '');
+  const ogImage = full_url_for('/img/bg.webp');
+  const ogType = is_post() ? 'article' : 'website';
+%><!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title><%= pageTitle %></title>
+  <meta name="description" content="<%= pageDesc %>">
+  <meta name="author" content="<%= config.author %>">
+  <meta name="theme-color" content="#FBF3DD">
+  <link rel="canonical" href="<%= canonical %>">
+  <link rel="alternate" type="application/atom+xml" title="<%= config.title %>" href="<%- url_for('/atom.xml') %>">
+  <meta property="og:type" content="<%= ogType %>">
+  <meta property="og:site_name" content="<%= config.title %>">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="<%= pageTitle %>">
+  <meta property="og:description" content="<%= pageDesc %>">
+  <meta property="og:url" content="<%= canonical %>">
+  <meta property="og:image" content="<%= ogImage %>">
+  <% if (is_post() && page.date) { %><meta property="article:published_time" content="<%= page.date.toISOString() %>">
+  <% } %><meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="<%= pageTitle %>">
+  <meta name="twitter:description" content="<%= pageDesc %>">
+  <meta name="twitter:image" content="<%= ogImage %>">
+  <link rel="stylesheet" href="<%- url_for('/css/style.css') %>">
+  <link rel="icon" href="<%- url_for('/favicon.ico') %>">
+</head>
+<body id="top" class="<%= is_home() ? 'is-home' : 'is-sub' %>">
+  <div class="bg" aria-hidden="true">
+    <div class="bg__drift" id="bg-drift">
+      <picture>
+        <% if (is_home()) { %><source media="(max-width: 980px)" srcset="<%- url_for('/img/bg-mobile.webp') %>"><% } %>
+        <img src="<%- url_for(is_home() ? '/img/bg.webp' : '/img/bg-blur.webp') %>" alt="" fetchpriority="high" decoding="async">
+      </picture>
+    </div>
+    <span class="bg__tint"></span>
+  </div>
+
+  <div class="cursor" id="cursor" aria-hidden="true">
+    <img class="cursor__arrow" src="<%- url_for('/img/cursor-arrow.png') %>" alt="">
+    <img class="cursor__sticker" src="<%- url_for('/img/cursor-head.webp') %>" alt="">
+  </div>
+
+  <div class="scroll-rail" id="scroll-rail" aria-hidden="true">
+    <span class="scroll-rail__bead" id="scroll-bead"></span>
+  </div>
+
+  <main class="stage">
+    <%- body %>
+  </main>
+
+  <button class="to-top" type="button" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+  </button>
+
+  <script src="<%- url_for('/js/main.js') %>"></script>
+</body>
+</html>

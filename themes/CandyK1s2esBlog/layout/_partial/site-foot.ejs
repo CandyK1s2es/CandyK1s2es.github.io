@@ -1,0 +1,55 @@
+<%
+  const isCompact = typeof compact !== 'undefined' && compact;
+  const menu = theme.menu || [];
+  const links = theme.links || [];
+  const gh = links.filter(function (l) {
+    return /github/i.test(l.name || '') || /github/i.test(l.url || '');
+  })[0];
+  const ghUrl = gh ? (gh.external ? gh.url : url_for(gh.url)) : 'https://github.com/';
+  const ghExternal = gh ? !!gh.external : true;
+  const tagline = (theme.home && theme.home.tagline) ? theme.home.tagline : (config.subtitle || '写代码，也写点别的。');
+  const year = date(new Date(), 'YYYY');
+%>
+<footer id="site-foot" class="site-foot<%= isCompact ? ' site-foot--compact' : '' %>" aria-label="页脚">
+  <% if (isCompact) { %>
+  <div class="site-foot__main site-foot__main--compact">
+    <div class="site-foot__brand">
+      <p class="site-foot__name"><span class="brand__dot"></span><%= config.title %></p>
+      <p class="site-foot__tagline"><%= tagline %></p>
+    </div>
+    <nav class="site-foot__inline" aria-label="页脚链接">
+      <a class="site-foot__link" href="<%- ghUrl %>"<%= ghExternal ? ' target="_blank" rel="noopener"' : '' %>>GitHub <span class="site-foot__ext">↗</span></a>
+      <a class="site-foot__link" href="<%- url_for('/atom.xml') %>" type="application/atom+xml">RSS</a>
+    </nav>
+  </div>
+  <% } else { %>
+  <div class="site-foot__main">
+    <div class="site-foot__brand">
+      <p class="site-foot__name"><span class="brand__dot"></span><%= config.title %></p>
+      <p class="site-foot__tagline"><%= tagline %></p>
+    </div>
+    <nav class="site-foot__col" aria-label="页脚导航">
+      <span class="site-foot__label">INDEX</span>
+      <div class="site-foot__links">
+        <% menu.forEach(function (item) { %>
+        <a class="site-foot__link" href="<%- url_for(item.path) %>"><%= item.name %></a>
+        <% }); %>
+      </div>
+    </nav>
+    <nav class="site-foot__col" aria-label="其他链接">
+      <span class="site-foot__label">ELSEWHERE</span>
+      <div class="site-foot__links">
+        <a class="site-foot__link" href="<%- ghUrl %>"<%= ghExternal ? ' target="_blank" rel="noopener"' : '' %>>GitHub <span class="site-foot__ext">↗</span></a>
+        <a class="site-foot__link" href="<%- url_for('/atom.xml') %>" type="application/atom+xml">RSS</a>
+      </div>
+    </nav>
+  </div>
+  <% } %>
+  <div class="site-foot__base">
+    <span class="site-foot__copy">© <%= year %> <%= config.author %></span>
+    <span class="site-foot__made">Made with Hexo · 纸与墨</span>
+    <a class="site-foot__top" href="#top" data-top>回到顶部
+      <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+    </a>
+  </div>
+</footer>

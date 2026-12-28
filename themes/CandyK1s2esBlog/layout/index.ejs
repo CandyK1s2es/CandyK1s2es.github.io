@@ -1,0 +1,38 @@
+<%
+  const posts = site.posts.sort('-date').toArray();
+  const latest = posts.length ? posts[0].date : null;
+  const tagline = (theme.home && theme.home.tagline) ? theme.home.tagline : config.subtitle;
+  const desc = (theme.home && theme.home.desc) ? theme.home.desc : config.description;
+%>
+<section class="hero">
+  <div class="hero__panel">
+    <header class="brand">
+      <span class="brand__dot"></span>
+      <span class="brand__name"><%= config.title %></span>
+    </header>
+
+    <p class="hero__stats">
+      <span><%= posts.length %> 篇</span><i>/</i>
+      <span><%= site.categories.length %> 个分类</span><i>/</i>
+      <span>更新于 <%= latest ? date(latest, 'YYYY.MM.DD') : '—' %></span>
+    </p>
+
+    <h1 class="hero__title"><%= config.title %></h1>
+    <p class="hero__tagline"><%= tagline %></p>
+    <p class="hero__desc"><%= desc %></p>
+
+    <nav class="hero__nav">
+      <% (theme.menu || []).forEach(function (item) { %>
+        <a class="btn" href="<%- url_for(item.path) %>">
+          <span class="btn__num"><%= item.num %></span>
+          <span class="btn__label"><%= item.name %></span>
+          <span class="btn__arrow">→</span>
+        </a>
+      <% }); %>
+    </nav>
+
+    <%- partial('_partial/uptime') %>
+
+    <%- partial('_partial/site-foot', { compact: true }) %>
+  </div>
+</section>

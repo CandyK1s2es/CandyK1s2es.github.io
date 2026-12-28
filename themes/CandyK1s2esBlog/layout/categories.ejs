@@ -1,0 +1,36 @@
+<%
+  const cats = site.categories.toArray().sort(function (a, b) { return b.length - a.length; });
+  const total = site.posts.length;
+%>
+<%- partial('_partial/back-float', { label: '返回上级', href: '/', extraClass: 'back-float--categories' }) %>
+<section class="panel panel--categories">
+  <header class="panel__head">
+    <%- partial('_partial/page-nav', { current: '/categories/' }) %>
+    <p class="eyebrow"><span class="eyebrow__dot"></span>CATEGORIES</p>
+    <h1 class="panel__title">分类</h1>
+    <p class="panel__sub">共 <%= cats.length %> 个分类 · <%= total %> 篇文章</p>
+    <span class="panel__sticker sticker-live" aria-hidden="true">
+      <span class="sticker-live__frame">
+        <img class="sticker-live__open" src="<%- url_for(theme.category_sticker || '/img/sticker-02.webp') %>" width="200" height="292" decoding="async" alt="">
+        <% if (theme.category_sticker_blink) { %><img class="sticker-live__blink" src="<%- url_for(theme.category_sticker_blink) %>" width="200" height="292" decoding="async" alt=""><% } %>
+      </span>
+    </span>
+  </header>
+
+  <ul class="cat-list">
+    <% cats.forEach(function (cat, i) { %>
+      <li class="cat-list__row">
+        <a href="<%- url_for(cat.path) %>">
+          <span class="cat-list__num"><%= String(i + 1).padStart(2, '0') %></span>
+          <span class="cat-list__name"><%= cat.name %><i>›</i></span>
+          <span class="cat-list__count">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>
+            <%= cat.length %> 篇
+          </span>
+        </a>
+      </li>
+    <% }); %>
+  </ul>
+
+  <%- partial('_partial/site-foot') %>
+</section>
